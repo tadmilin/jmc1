@@ -62,5 +62,5 @@ export default async function Page() {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  return generateMeta({ doc: null, pageType: 'post' })
+  return generateMeta({ doc: null, pageType: 'post', path: '/posts' })
 }

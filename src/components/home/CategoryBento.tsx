@@ -25,7 +25,7 @@ export async function CategoryBento() {
               ครบทุกหมวดงานก่อสร้าง
             </h2>
           </div>
-          <Link href="/products" className="btn btn-ghost w-fit">
+          <Link href="/catalog" className="btn btn-ghost w-fit">
             ดูสินค้าทั้งหมด
             <ArrowUpRight className="h-4 w-4" />
           </Link>

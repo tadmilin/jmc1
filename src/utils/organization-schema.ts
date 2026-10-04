@@ -1,297 +1,143 @@
 import { getServerSideURL } from '@/utilities/getURL'
 import { serviceAreas } from '@/content/areas'
+import { catalog, catalogPath } from '@/content/catalog'
 import { deliveries } from '@/content/deliveries'
 import { site } from '@/content/site'
 
-export type OrganizationSchema = {
-  '@context': 'https://schema.org'
-  '@id'?: string
-  '@type': string
-  name: string
-  alternateName?: string
-  description: string
-  url: string
-  logo: string | { '@type': 'ImageObject'; url: string; width: number; height: number }
-  image: string[]
-  telephone: string
-  email: string
-  hasMap?: string
-  photo?: string[]
-  address: {
-    '@type': 'PostalAddress'
-    streetAddress: string
-    addressLocality: string
-    addressRegion: string
-    postalCode: string
-    addressCountry: string
-  }
-  geo: {
-    '@type': 'GeoCoordinates'
-    latitude: number
-    longitude: number
-  }
-  openingHoursSpecification: {
-    '@type': 'OpeningHoursSpecification'
-    dayOfWeek: string[]
-    opens: string
-    closes: string
-  }[]
-  priceRange: string
-  paymentAccepted: string[]
-  currenciesAccepted: string
-  areaServed: object[]
-  keywords: string
-  serviceType: string[]
-  founder: {
-    '@type': 'Person'
-    name: string
-  }
-  foundingDate: string
-  sameAs: string[]
-  aggregateRating: {
-    '@type': 'AggregateRating'
-    ratingValue: string
-    reviewCount: string
-    bestRating: string
-    worstRating: string
-  }
-  openingHours: string
-  additionalProperty?: {
-    '@type': 'PropertyValue'
-    name: string
-    value: string
-  }[]
-  makesOffer?: {
-    '@type': 'Offer'
-    name: string
-    description: string
-    areaServed?: string
-    price?: string
-    priceCurrency?: string
-  }[]
-  hasOfferCatalog?: {
-    '@type': 'OfferCatalog'
-    name: string
-    itemListElement: { '@type': 'OfferCatalog'; name: string }[]
-  }
-}
+/**
+ * The shop as one schema.org entity. Every other JSON-LD block (contact, about, area services, products)
+ * points at it with `{ '@id': businessId() }` instead of repeating NAP, so search engines and answer
+ * engines see one consistent business. All facts come from src/content/site.ts and areas.ts.
+ */
+export const businessId = (baseUrl: string = getServerSideURL()) => `${baseUrl}/#hardware-store`
+export const websiteId = (baseUrl: string = getServerSideURL()) => `${baseUrl}/#website`
 
-export type WebSiteSchema = {
-  '@context': 'https://schema.org'
-  '@type': 'WebSite'
-  name: string
-  alternateName?: string
-  url: string
-  description: string
-  publisher: {
-    '@type': 'Organization'
-    name: string
-    logo: {
-      '@type': 'ImageObject'
-      url: string
-    }
-  }
-  potentialAction: {
-    '@type': 'SearchAction'
-    target: {
-      '@type': 'EntryPoint'
-      urlTemplate: string
-    }
-    'query-input': string
-  }
-  inLanguage: string
-}
+const dayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+
+export const businessDescription = `${site.name} ร้านวัสดุก่อสร้างที่${site.address.short} กรุงเทพฯ ประสบการณ์มากกว่า ${site.facts.years} ปี ขายอิฐ หิน ปูน ทราย เหล็ก เสาเข็ม ท่อประปา อุปกรณ์ไฟฟ้า และสี เป็นศูนย์ผสมสี TOA Color World ส่งของถึงหน้างานด้วยรถของร้านเอง (รถกระบะ รถ 6 ล้อ รถเครน) รอบตลิ่งชันในรัศมีกว่า ${site.facts.deliveryRadiusKm} กม. ${site.hours.label}`
 
 /**
- * Generates Organization/LocalBusiness structured data
+ * HardwareStore (LocalBusiness) structured data, emitted once per page from the root layout.
  */
-export function generateOrganizationSchema(): OrganizationSchema {
+export function generateOrganizationSchema() {
   const baseUrl = getServerSideURL()
 
   return {
     '@context': 'https://schema.org',
-    '@id': `${baseUrl}/#hardware-store`,
     '@type': 'HardwareStore',
-    name: 'จงมีชัยค้าวัสดุ',
-    alternateName: 'ร้านวัสดุก่อสร้าง ตลิ่งชัน ใกล้ฉัน แถวตลิ่งชัน JMC ปากซอยชักพระ6',
-    description:
-      'ร้านวัสดุก่อสร้าง แถวตลิ่งชัน ใกล้ฉัน ปากซอยชักพระ6 ราคาถูก ส่งฟรี ครบวงจร อิฐ หิน ปูน ทราย เหล็ก ประปา ไฟฟ้า บริการพื้นที่ ตลิ่งชัน ปิ่นเกล้า จรัญ บางขุนนนท์ บรม สวนผัก พระราม5 บางกรวย ช่างมืออาชีพ โทร 02-434-8319',
-    url: baseUrl,
-    hasMap: 'https://share.google/TxjtGXd6tcJBmaMCd',
+    '@id': businessId(baseUrl),
+    name: site.name,
+    alternateName: [site.shortName, `${site.name} ตลิ่งชัน`],
+    description: businessDescription,
+    slogan: site.tagline,
+    url: `${baseUrl}/`,
     logo: {
       '@type': 'ImageObject',
       url: `${baseUrl}/jmc-og-image.svg`,
       width: 600,
       height: 314,
     },
-    image: deliveries.slice(0, 4).map((d) => `${baseUrl}${d.src}`),
-    photo: deliveries.slice(0, 4).map((d) => `${baseUrl}${d.src}`),
+    image: [
+      `${baseUrl}${site.seo.ogImage}`,
+      ...deliveries.slice(0, 4).map((d) => `${baseUrl}${d.src}`),
+    ],
     telephone: site.phone.e164,
     email: 'tadeyes1@gmail.com',
+    contactPoint: {
+      '@type': 'ContactPoint',
+      telephone: site.phone.e164,
+      contactType: 'sales',
+      areaServed: 'TH',
+      availableLanguage: ['th'],
+    },
     address: {
       '@type': 'PostalAddress',
-      streetAddress: '38,40 ปากซอยชักพระ6 ถนนชักพระ แขวงตลิ่งชัน',
-      addressLocality: 'ตลิ่งชัน',
-      addressRegion: 'กรุงเทพมหานคร',
-      postalCode: '10170',
+      streetAddress: `${site.address.street} ${site.address.subdistrict}`,
+      addressLocality: site.address.district,
+      addressRegion: site.address.province,
+      postalCode: site.address.postalCode,
       addressCountry: 'TH',
     },
     geo: {
       '@type': 'GeoCoordinates',
-      latitude: 13.780839074740534,
-      longitude: 100.4622982337261,
+      latitude: site.geo.lat,
+      longitude: site.geo.lng,
     },
+    hasMap: site.maps.shareUrl,
     openingHoursSpecification: [
       {
         '@type': 'OpeningHoursSpecification',
-        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+        dayOfWeek: site.hours.days.map((d) => dayNames[d]),
         opens: site.hours.opens,
         closes: site.hours.closes,
       },
     ],
     priceRange: '฿฿',
-    paymentAccepted: ['Cash', 'Credit Card', 'Bank Transfer', 'Promptpay'],
     currenciesAccepted: 'THB',
-    areaServed: [
-      { '@type': 'AdministrativeArea', name: 'เขตตลิ่งชัน', sameAs: 'https://www.wikidata.org/wiki/Q2368578' },
-      { '@type': 'Neighborhood', name: 'ถนนชักพระ' },
-      ...serviceAreas
-        .filter((a) => a.slug !== 'talingchan')
-        .map((a) => ({ '@type': 'Place', name: a.fullName, url: `${baseUrl}/service-areas/${a.slug}` })),
-    ],
-    keywords:
-      'ร้านวัสดุก่อสร้างใกล้ฉัน, วัสดุก่อสร้างใกล้ฉัน, ร้านวัสดุก่อสร้างแถวตลิ่งชัน, วัสดุก่อสร้างแถวตลิ่งชัน, ร้านวัสดุก่อสร้างย่านตลิ่งชัน, ร้านวัสดุก่อสร้าง ตลิ่งชัน, วัสดุก่อสร้าง ตลิ่งชัน, วัสดุก่อสร้างราคาถูก, จำหน่ายวัสดุก่อสร้าง, อิฐใกล้ฉัน, อิฐแดง, อิฐมอญ, อิฐบล็อก, อิฐมวลเบา, ปูนใกล้ฉัน, ปูนซีเมนต์ใกล้ฉัน, ปูนก่อ, ปูนฉาบ, ปูนสำเร็จรูป, ทรายใกล้ฉัน, ทรายก่อสร้าง, ทรายหยาบ, หินใกล้ฉัน, หิน 3/4, หินคลุก, เหล็กใกล้ฉัน, เหล็กเส้น, เหล็กฉาก, เหล็กกล่อง, ท่อ PVC ใกล้ฉัน, ท่อน้ำ, ปั๊มน้ำใกล้ฉัน, สายไฟใกล้ฉัน, สีทาบ้านใกล้ฉัน, กระเบื้องใกล้ฉัน, กระเบื้องหลังคา, ประตูหน้าต่างใกล้ฉัน, อุปกรณ์ก่อสร้างใกล้ฉัน, ส่งวัสดุฟรีถึงไซต์งาน, ต่อเติมบ้าน, ซ่อมแซมบ้าน, รีโนเวทบ้าน',
-    serviceType: [
-      'ร้านวัสดุก่อสร้าง ตลิ่งชัน',
-      'ร้านวัสดุก่อสร้าง แถวตลิ่งชัน',
-      'ร้านวัสดุก่อสร้าง ย่านตลิ่งชัน',
-      'ร้านวัสดุก่อสร้าง เขตตลิ่งชัน',
-      'วัสดุก่อสร้าง ใกล้ฉัน',
-      'วัสดุก่อสร้าง แถวตลิ่งชัน',
-      'ร้านวัสดุก่อสร้าง ปากซอยชักพระ6',
-      'วัสดุก่อสร้าง ปิ่นเกล้า',
-      'วัสดุก่อสร้าง แถวปิ่นเกล้า',
-      'วัสดุก่อสร้าง จรัญ',
-      'วัสดุก่อสร้าง แถวจรัญ',
-      'วัสดุก่อสร้าง บางขุนนนท์',
-      'วัสดุก่อสร้าง แถวบางขุนนนท์',
-      'อิฐ หิน ปูน ทราย ตลิ่งชัน',
-      'เหล็ก ประปา ไฟฟ้า ตลิ่งชัน',
-      'อุปกรณ์ก่อสร้าง ตลิ่งชัน',
-      'ท่อ PVC ตลิ่งชัน',
-      'ปั๊มน้ำ ตลิ่งชัน',
-      'สีทาบ้าน ตลิ่งชัน',
-      'ช่างรับเหมา ตลิ่งชัน',
-      'ส่งวัสดุก่อสร้าง ฟรี',
-      'คำนวณสี ฟรี',
-      'บริการส่งถึงไซต์งาน',
-    ],
-    founder: {
-      '@type': 'Person',
-      name: 'คุณทัด จงมีชัย',
-    },
-    foundingDate: '1990-01-01',
-    sameAs: [
-      site.facebook,
-      site.line.addUrl,
-      'https://page.line.me/308aoxno',
-      'https://share.google/TxjtGXd6tcJBmaMCd',
-    ],
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '4.6',
-      reviewCount: '9',
-      bestRating: '5',
-      worstRating: '1',
-    },
-    openingHours: `Mo-Su ${site.hours.opens}-${site.hours.closes}`,
-    additionalProperty: [
-      {
-        '@type': 'PropertyValue',
-        name: 'business_type',
-        value: 'ร้านวัสดุก่อสร้าง',
-      },
-      {
-        '@type': 'PropertyValue',
-        name: 'service_area',
-        value: 'แถวตลิ่งชัน ย่านตลิ่งชัน เขตตลิ่งชัน ปิ่นเกล้า จรัญ บางขุนนนท์',
-      },
-      {
-        '@type': 'PropertyValue',
-        name: 'near_me_keywords',
-        value: 'ร้านวัสดุก่อสร้างใกล้ฉัน วัสดุก่อสร้างแถวตลิ่งชัน ร้านวัสดุก่อสร้างย่านตลิ่งชัน',
-      },
-      {
-        '@type': 'PropertyValue',
-        name: 'google_maps_url',
-        value: 'https://share.google/TxjtGXd6tcJBmaMCd',
-      },
-    ],
-    makesOffer: [
-      {
-        '@type': 'Offer',
-        name: 'ส่งฟรี วัสดุก่อสร้าง แถวตลิ่งชัน',
-        description: 'บริการส่งฟรี วัสดุก่อสร้าง ในพื้นที่แถวตลิ่งชัน ปิ่นเกล้า จรัญ บางขุนนนท์',
-        areaServed: 'แถวตลิ่งชัน, ย่านตลิ่งชัน, ปิ่นเกล้า, จรัญสนิทวงศ์',
-      },
-      {
-        '@type': 'Offer',
-        name: 'วัสดุก่อสร้าง แถวตลิ่งชัน ราคาถูก',
-        description: 'จำหน่ายวัสดุก่อสร้างครบวงจร แถวตลิ่งชัน อิฐ หิน ปูน ทราย เหล็ก ราคาถูก',
-        areaServed: 'ตลิ่งชัน, แถวตลิ่งชัน, เขตตลิ่งชัน',
-      },
-      {
-        '@type': 'Offer',
-        name: 'คำนวณสีฟรี',
-        description: 'บริการคำนวณสี ผสมสี ฟรี ไม่มีค่าใช้จ่าย',
-        areaServed: 'ทุกพื้นที่บริการ',
-        price: '0',
-        priceCurrency: 'THB',
-      },
+    areaServed: serviceAreas.map((a) => ({
+      '@type': 'Place',
+      name: a.fullName,
+      url: `${baseUrl}/service-areas/${a.slug}`,
+      ...(a.slug === 'talingchan' && { sameAs: 'https://www.wikidata.org/wiki/Q2368578' }),
+    })),
+    knowsAbout: [
+      ...catalog.map((g) => g.name),
+      'การคำนวณปริมาณสีทาบ้าน',
+      'การส่งวัสดุก่อสร้างถึงหน้างาน',
     ],
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
-      name: 'วัสดุก่อสร้าง แถวตลิ่งชัน ครบวงจร',
-      itemListElement: [
-        { '@type': 'OfferCatalog', name: 'อิฐ หิน ปูน ทราย' },
-        { '@type': 'OfferCatalog', name: 'เหล็กก่อสร้าง' },
-        { '@type': 'OfferCatalog', name: 'อุปกรณ์ประปา' },
-        { '@type': 'OfferCatalog', name: 'อุปกรณ์ไฟฟ้า' },
-        { '@type': 'OfferCatalog', name: 'สีทาบ้าน' },
-        { '@type': 'OfferCatalog', name: 'ประตูและหน้าต่าง' },
-        { '@type': 'OfferCatalog', name: 'ท่อ PVC และอุปกรณ์' },
-      ],
+      name: 'สินค้าวัสดุก่อสร้าง',
+      url: `${baseUrl}/catalog`,
+      itemListElement: catalog.map((g) => ({
+        '@type': 'OfferCatalog',
+        name: g.name,
+        url: `${baseUrl}${catalogPath(g)}`,
+      })),
     },
+    makesOffer: [
+      {
+        '@type': 'Offer',
+        itemOffered: {
+          '@type': 'Service',
+          name: 'ส่งวัสดุก่อสร้างถึงหน้างาน',
+          description: `ส่งด้วยรถของร้าน รถกระบะ รถ 6 ล้อ และรถเครน รอบตลิ่งชันในรัศมีกว่า ${site.facts.deliveryRadiusKm} กม.`,
+        },
+      },
+      {
+        '@type': 'Offer',
+        itemOffered: {
+          '@type': 'Service',
+          name: 'ผสมสีตามสั่ง TOA Color World',
+        },
+      },
+    ],
+    foundingDate: '1990',
+    founder: { '@type': 'Person', name: 'คุณทัด จงมีชัย' },
+    sameAs: [site.facebook, 'https://page.line.me/308aoxno', site.maps.shareUrl],
   }
 }
 
 /**
- * Generates WebSite structured data
+ * WebSite structured data. `publisher` points at the HardwareStore entity above.
  */
-export function generateWebSiteSchema(): WebSiteSchema {
+export function generateWebSiteSchema() {
   const baseUrl = getServerSideURL()
 
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    name: 'ร้านวัสดุก่อสร้าง จงมีชัยค้าวัสดุ ตลิ่งชัน ใกล้ฉัน',
-    alternateName: 'จงมีชัยค้าวัสดุ',
-    url: baseUrl,
-    description:
-      'ร้านวัสดุก่อสร้างราคาถูกครบวงจร ตลิ่งชัน ปากซอยชักพระ6 ใกล้ฉัน ให้บริการพื้นที่ ตลิ่งชัน ชักพระ บางขุนนนท์ จรัญสนิทวงศ์ ปิ่นเกล้า พระราม5 บางกรวย สวนผัก อิฐ หิน ปูน ทราย เหล็ก ประปา ไฟฟ้า ช่าง ส่งไว',
-    publisher: {
-      '@type': 'Organization',
-      name: 'จงมีชัยค้าวัสดุ',
-      logo: {
-        '@type': 'ImageObject',
-        url: `${baseUrl}/jmc-og-image.svg`,
-      },
-    },
+    '@id': websiteId(baseUrl),
+    name: site.name,
+    alternateName: site.shortName,
+    url: `${baseUrl}/`,
+    description: site.seo.description,
+    publisher: { '@id': businessId(baseUrl) },
     potentialAction: {
       '@type': 'SearchAction',
       target: {
         '@type': 'EntryPoint',
-        urlTemplate: `${baseUrl}/search?q={search_term_string}`,
+        urlTemplate: `${baseUrl}/catalog?q={search_term_string}`,
       },
       'query-input': 'required name=search_term_string',
     },
@@ -315,6 +161,19 @@ export function generateBreadcrumbSchema(
       position: index + 1,
       name: crumb.name,
       item: crumb.url,
+    })),
+  }
+}
+
+/** FAQPage structured data. Only use it for questions that are also visible on the same page. */
+export function generateFaqSchema(items: { q: string; a: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: items.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
     })),
   }
 }

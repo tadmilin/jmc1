@@ -17,6 +17,8 @@ Production runs on **Railway** (Dockerfile, behind Cloudflare) at `jongmeechai.c
 ## Conventions
 
 - Contact facts (phone, LINE, address, hours, geo, map embed) come from `src/content/site.ts` only. Service areas come from `src/content/areas.ts` only; the area pages, sitemap, home page and JSON-LD `areaServed` all read that list.
+- The material catalogue (`/catalog`, ~300 product-type pages) comes from `src/content/catalog/*` only. No prices, no copied text from other stores, no claims the owner has not confirmed (free delivery, delivery times, services). Item slugs are live URLs.
+- JSON-LD business facts come from `src/utils/organization-schema.ts`; other schema blocks reference it by `@id`. Emit FAQPage only through `<Faq>`, which renders the questions visibly.
 - UI copy is Thai. Keep the local-SEO wording (ร้านวัสดุก่อสร้างใกล้ฉัน, ตลิ่งชัน, ชักพระ) in titles and H1s.
 - Thai labels use the `.kicker` class; `.eyebrow` is Geist Mono, which has no Thai glyphs, so it is for short English/number labels only.
 - Tailwind reads `tailwind.config.cjs` (it wins over `tailwind.config.mjs`, which is dead). Its `blue`/`indigo`/`gray` scales are deliberately remapped to the redesign palette.

@@ -176,3 +176,28 @@ export function nearbyAreas(slug: string, count = 4): ServiceArea[] {
     .slice(0, count)
     .map((p) => p.a)
 }
+
+/**
+ * Per-area FAQ, shown on /service-areas/[area] and emitted as FAQPage JSON-LD.
+ * Built only from facts in site.ts and this file — no delivery times or "free delivery" claims until the owner confirms them.
+ */
+export function areaFaq(area: ServiceArea): { q: string; a: string }[] {
+  return [
+    {
+      q: `ร้านวัสดุก่อสร้างใกล้${area.name} อยู่ที่ไหน`,
+      a: `${site.name} อยู่ที่ ${site.address.street} ${site.address.subdistrict} ${site.address.district} ${site.address.province} ห่างจาก${area.fullName}ประมาณ ${area.distanceKm} กม. ${site.hours.label}`,
+    },
+    {
+      q: `ส่งวัสดุก่อสร้างถึงหน้างาน${area.fullName}ได้ไหม`,
+      a: `ได้ ร้านส่งถึงหน้างานใน${area.fullName}ด้วยรถของร้านเอง มีรถกระบะสำหรับเข้าซอย รถ 6 ล้อสำหรับปูนและของจำนวนมาก และรถเครนสำหรับเสาเข็มและของหนัก แจ้งที่อยู่หน้างานทาง LINE ${site.line.id} เพื่อนัดเวลาส่ง`,
+    },
+    {
+      q: `สั่งวัสดุก่อสร้างส่ง${area.name}ต้องทำยังไง`,
+      a: `แอดไลน์ ${site.line.id} แล้วส่งรายการของ รูปแบบบ้าน หรือรูปหน้างานมา ทีมงานตอบราคาและนัดวันส่ง หรือโทร ${site.phone.display}`,
+    },
+    {
+      q: `ส่งอะไรถึง${area.name}ได้บ้าง`,
+      a: 'อิฐมอญ อิฐบล็อก อิฐมวลเบา ปูนซีเมนต์ ทราย หิน เหล็กเส้น เหล็กกล่อง เสาเข็มคอนกรีต ท่อ PVC อุปกรณ์ประปา สายไฟ สีทาบ้าน TOA ผสมสีตามสั่ง แผ่นบอร์ด ยิปซัม และไม้อัด',
+    },
+  ]
+}

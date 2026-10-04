@@ -74,7 +74,11 @@ export function Hero() {
             {[
               { value: site.facts.years, suffix: '+', label: 'ปีประสบการณ์' },
               { value: site.facts.deliveryRadiusKm, suffix: '+ กม.', label: 'รัศมีส่งถึงหน้างาน' },
-              { value: 7, suffix: ' วัน', label: 'เปิดทุกวัน 07–17 น.' },
+              {
+                value: site.hours.days.length,
+                suffix: ' วัน',
+                label: `เปิด${site.hours.daysLabel} ${site.hours.opens}–${site.hours.closes} น.`,
+              },
             ].map((s) => (
               <div key={s.label}>
                 <dt className="sr-only">{s.label}</dt>

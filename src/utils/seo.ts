@@ -1,234 +1,123 @@
-import type { Product, Media } from '@/payload-types'
-
-// Type definitions for SEO metadata
-export type SEOMetadata = {
-  title: string
-  description: string
-  keywords?: string | null
-  openGraph: {
-    title: string
-    description: string
-    image?: string
-    type: 'product' | 'website'
-    url?: string
-  }
-  structuredData?: ProductStructuredData
-}
-
-export type ProductStructuredData = {
-  '@context': 'https://schema.org'
-  '@type': 'Product'
-  name: string
-  description?: string
-  image?: string[]
-  brand?: {
-    '@type': 'Brand'
-    name: string
-  }
-  model?: string
-  sku?: string
-  gtin?: string
-  mpn?: string
-  offers: {
-    '@type': 'Offer'
-    priceCurrency: 'THB'
-    price: number
-    priceValidUntil?: string
-    availability: string
-    condition: string
-    seller: {
-      '@type': 'Organization'
-      name: string
-    }
-  }
-  aggregateRating?: {
-    '@type': 'AggregateRating'
-    ratingValue: number
-    reviewCount: number
-  }
-}
+import type { Category, Media, Product } from '@/payload-types'
+import { site } from '@/content/site'
+import { businessId } from '@/utils/organization-schema'
 
 /**
- * Generates SEO metadata for a product
+ * Absolute URL for a Payload media document. Media is served by /api/media/file/<filename>
+ * (private R2 bucket behind src/app/api/media/file/[filename]/route.ts), so relative URLs get the site origin
+ * and a bare filename maps to that route.
  */
-export function generateProductSEO(product: Product, baseUrl: string = ''): SEOMetadata {
-  // Fallback values
-  const defaultTitle = product.title
-  const defaultDescription =
-    product.shortDescription ||
-    (product.description ? stripHtml(JSON.stringify(product.description)) : product.title)
-
-  // Meta tags
-  const seoTitle = product.meta?.title || defaultTitle
-  const seoDescription = product.meta?.description || defaultDescription
-  const keywords = product.meta?.keywords || null
-
-  // Open Graph
-  const ogTitle = product.openGraph?.title || seoTitle
-  const ogDescription = product.openGraph?.description || seoDescription
-  const ogImage = getImageUrl(product.openGraph?.image || getFirstProductImage(product))
-
-  // Structured Data
-  const structuredData = generateProductStructuredData(product, baseUrl)
-
-  return {
-    title: seoTitle,
-    description: seoDescription,
-    keywords,
-    openGraph: {
-      title: ogTitle,
-      description: ogDescription,
-      image: ogImage,
-      type: 'product',
-      url: baseUrl ? `${baseUrl}/products/${product.slug}` : undefined,
-    },
-    structuredData,
-  }
+export function absoluteMediaUrl(
+  resource: Media | string | null | undefined,
+  baseUrl: string,
+): string | undefined {
+  if (!resource || typeof resource !== 'object') return undefined
+  const url = resource.url
+  if (url && /^https?:\/\//.test(url)) return url
+  if (url && url.startsWith('/')) return `${baseUrl}${url}`
+  if (resource.filename) return `${baseUrl}/api/media/file/${encodeURIComponent(resource.filename)}`
+  return undefined
 }
 
-/**
- * Generates structured data (JSON-LD) for a product
- */
-export function generateProductStructuredData(
-  product: Product,
-  baseUrl: string = '',
-): ProductStructuredData {
-  const currentPrice = getCurrentPrice(product)
-  const images = getProductImages(product)
-
-  // Map product.status → schema.org availability (source of truth)
-  const availabilityFromStatus =
-    product.status === 'out_of_stock'
-      ? 'out_of_stock'
-      : product.status === 'inactive' || product.status === 'discontinued'
-        ? 'discontinued'
-        : 'in_stock'
-
-  const structuredData: ProductStructuredData = {
-    '@context': 'https://schema.org',
-    '@type': 'Product',
-    name: product.title,
-    description:
-      product.shortDescription ||
-      stripHtml(product.description ? JSON.stringify(product.description) : ''),
-    image: images,
-    sku: product.sku || undefined,
-    offers: {
-      '@type': 'Offer',
-      priceCurrency: 'THB',
-      // price=0 means price not set — omit to avoid Google rejection
-      price: currentPrice > 0 ? currentPrice : (undefined as unknown as number),
-      availability: mapAvailability(availabilityFromStatus),
-      condition: mapCondition(product.structuredData?.condition || 'new'),
-      seller: {
-        '@type': 'Organization',
-        name: 'จงมีชัยค้าวัสดุ',
-      },
-    },
+/** Plain text from a product description, which is either an HTML string (CSV import) or Lexical JSON. */
+export function richTextToPlain(value: unknown): string {
+  if (!value) return ''
+  if (typeof value === 'string') {
+    return value
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/&nbsp;/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
   }
-
-  // Add optional fields
-  if (product.structuredData?.brand) {
-    structuredData.brand = {
-      '@type': 'Brand',
-      name: product.structuredData.brand,
-    }
+  const parts: string[] = []
+  const walk = (node: unknown) => {
+    if (!node || typeof node !== 'object') return
+    const n = node as { text?: unknown; children?: unknown[]; root?: unknown }
+    if (typeof n.text === 'string') parts.push(n.text)
+    if (n.root) walk(n.root)
+    if (Array.isArray(n.children)) n.children.forEach(walk)
   }
-
-  if (product.structuredData?.model) {
-    structuredData.model = product.structuredData.model
-  }
-
-  if (product.structuredData?.gtin) {
-    structuredData.gtin = product.structuredData.gtin
-  }
-
-  if (product.structuredData?.mpn) {
-    structuredData.mpn = product.structuredData.mpn
-  }
-
-  if (product.structuredData?.priceValidUntil) {
-    structuredData.offers.priceValidUntil = new Date(product.structuredData.priceValidUntil)
-      .toISOString()
-      .split('T')[0]
-  }
-
-  return structuredData
+  walk(value)
+  return parts.join(' ').replace(/\s+/g, ' ').trim()
 }
 
-/**
- * Gets the current effective price (sale price if available, otherwise regular price)
- */
-function getCurrentPrice(product: Product): number {
+export function productSummary(product: Product): string {
+  const short = product.shortDescription?.replace(/\s+/g, ' ').trim()
+  return short || richTextToPlain(product.description)
+}
+
+export function truncateText(text: string, maxLength: number): string {
+  if (text.length <= maxLength) return text
+  return text.substring(0, maxLength - 1).trim() + '…'
+}
+
+/** The effective selling price: sale price when it undercuts the regular price. 0 means "ask for price". */
+export function currentPrice(product: Product): number {
   if (product.salePrice && product.salePrice > 0 && product.salePrice < product.price) {
     return product.salePrice
   }
-  return product.price
+  return product.price || 0
+}
+
+const availability: Record<NonNullable<Product['status']>, string> = {
+  active: 'https://schema.org/InStock',
+  out_of_stock: 'https://schema.org/OutOfStock',
+  inactive: 'https://schema.org/Discontinued',
+  discontinued: 'https://schema.org/Discontinued',
+}
+
+const condition: Record<string, string> = {
+  new: 'https://schema.org/NewCondition',
+  used: 'https://schema.org/UsedCondition',
+  refurbished: 'https://schema.org/RefurbishedCondition',
+  damaged: 'https://schema.org/DamagedCondition',
 }
 
 /**
- * Gets all product images as URLs
+ * Product JSON-LD. Most products are "สอบถามราคา" (price 0): Google requires `price` on every Offer, so an
+ * unpriced product is emitted without `offers` rather than with an invalid one.
  */
-function getProductImages(product: Product): string[] {
-  if (!product.images || product.images.length === 0) return []
+export function generateProductSchema(product: Product, baseUrl: string): object {
+  const url = `${baseUrl}/products/${encodeURIComponent(product.slug || '')}`
+  const images = (product.images || [])
+    .map((item) => absoluteMediaUrl(item.image as Media, baseUrl))
+    .filter((u): u is string => !!u)
+  const description = productSummary(product)
+  const price = currentPrice(product)
+  const category = product.categories?.find((c): c is Category => typeof c === 'object')
 
-  return product.images.map((img) => getImageUrl(img.image)).filter(Boolean) as string[]
-}
-
-/**
- * Gets the first product image
- */
-function getFirstProductImage(product: Product): string | Media | undefined {
-  if (!product.images || product.images.length === 0) return undefined
-  return product.images[0]?.image
-}
-
-/**
- * Extracts URL from media object or returns string as-is
- */
-function getImageUrl(image: string | Media | undefined): string | undefined {
-  if (!image) return undefined
-  if (typeof image === 'string') return image
-  return image.url || undefined
-}
-
-/**
- * Maps internal availability status to Schema.org format
- */
-function mapAvailability(availability: string): string {
-  const mappings: Record<string, string> = {
-    in_stock: 'https://schema.org/InStock',
-    out_of_stock: 'https://schema.org/OutOfStock',
-    preorder: 'https://schema.org/PreOrder',
-    discontinued: 'https://schema.org/Discontinued',
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    '@id': `${url}#product`,
+    name: product.title,
+    url,
+    ...(description && { description: truncateText(description, 5000) }),
+    ...(images.length > 0 && { image: images }),
+    ...(product.sku && { sku: product.sku }),
+    ...(product.structuredData?.gtin && { gtin: product.structuredData.gtin }),
+    ...(product.structuredData?.mpn && { mpn: product.structuredData.mpn }),
+    ...(product.structuredData?.model && { model: product.structuredData.model }),
+    ...(product.structuredData?.brand && {
+      brand: { '@type': 'Brand', name: product.structuredData.brand },
+    }),
+    ...(category && { category: category.title }),
+    ...(price > 0 && {
+      offers: {
+        '@type': 'Offer',
+        url,
+        price,
+        priceCurrency: 'THB',
+        availability: availability[product.status || 'active'],
+        itemCondition: condition[product.structuredData?.condition || 'new'],
+        ...(product.structuredData?.priceValidUntil && {
+          priceValidUntil: new Date(product.structuredData.priceValidUntil)
+            .toISOString()
+            .split('T')[0],
+        }),
+        seller: { '@id': businessId(baseUrl) },
+        areaServed: site.address.district,
+      },
+    }),
   }
-  return mappings[availability] || 'https://schema.org/InStock'
-}
-
-/**
- * Maps internal condition to Schema.org format
- */
-function mapCondition(condition: string): string {
-  const mappings: Record<string, string> = {
-    new: 'https://schema.org/NewCondition',
-    used: 'https://schema.org/UsedCondition',
-    refurbished: 'https://schema.org/RefurbishedCondition',
-    damaged: 'https://schema.org/DamagedCondition',
-  }
-  return mappings[condition] || 'https://schema.org/NewCondition'
-}
-
-/**
- * Strips HTML tags from rich text content
- */
-function stripHtml(html: string): string {
-  return html.replace(/<[^>]*>/g, '').trim()
-}
-
-/**
- * Truncates text to specified length with ellipsis
- */
-export function truncateText(text: string, maxLength: number): string {
-  if (text.length <= maxLength) return text
-  return text.substring(0, maxLength - 3).trim() + '...'
 }

@@ -5,9 +5,11 @@ import { ArrowUpRight } from 'lucide-react'
 
 import { ContactSection } from '@/components/home/ContactSection'
 import { Faq } from '@/components/home/Faq'
+import StructuredData from '@/components/SEO/StructuredData'
 import { OpenStatus } from '@/components/site/OpenStatus'
 import { fullAddress, site } from '@/content/site'
 import { getServerSideURL } from '@/utilities/getURL'
+import { generateContactPageSchema } from '@/utils/contact-about-schema'
 
 export async function generateMetadata(): Promise<Metadata> {
   const url = `${getServerSideURL()}/contact`
@@ -24,6 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function ContactPage() {
   return (
     <main id="main">
+      <StructuredData data={generateContactPageSchema()} />
       <section className="bg-paper pb-4 pt-12 sm:pt-16">
         <div className="container-x">
           <OpenStatus tone="light" className="fade-in" />

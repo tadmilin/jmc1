@@ -8,5 +8,5 @@ export default function CategoriesPage() {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  return generateMeta({ doc: null, pageType: 'category' })
+  return generateMeta({ doc: null, pageType: 'category', path: '/categories' })
 }

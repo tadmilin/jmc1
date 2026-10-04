@@ -9,6 +9,8 @@ import React from 'react'
 import PageClient from './page.client'
 import { notFound } from 'next/navigation'
 import { hasDatabaseUri } from '@/utilities/buildUtils'
+import { generateMeta } from '@/utilities/generateMeta'
+import { site } from '@/content/site'
 
 export const revalidate = 600
 
@@ -65,10 +67,8 @@ export default async function Page({ params: paramsPromise }: Args) {
 
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
   const { pageNumber } = await paramsPromise
-  return {
-    title: `บทความ หน้า ${pageNumber || ''} | JMC Company`,
-    description: 'บทความเกี่ยวกับท่อ PVC ข้อต่อ ปั๊มน้ำ และเทคนิคการใช้งาน',
-  }
+  const meta = await generateMeta({ doc: null, pageType: 'post', path: `/posts/page/${pageNumber}` })
+  return { ...meta, title: `บทความ หน้า ${pageNumber} | ${site.name}` }
 }
 
 export const dynamicParams = true

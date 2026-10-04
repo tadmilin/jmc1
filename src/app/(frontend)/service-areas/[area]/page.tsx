@@ -5,27 +5,29 @@ import { notFound } from 'next/navigation'
 import React from 'react'
 import { ArrowUpRight, MapPin, Phone } from 'lucide-react'
 
+import { Faq } from '@/components/home/Faq'
 import { ServiceMap } from '@/components/home/ServiceMap'
 import StructuredData from '@/components/SEO/StructuredData'
 import { LineIcon } from '@/components/site/icons'
 import { Reveal } from '@/components/site/Reveal'
-import { getServiceArea, nearbyAreas, serviceAreas } from '@/content/areas'
+import { areaFaq, getServiceArea, nearbyAreas, serviceAreas } from '@/content/areas'
 import { deliveries } from '@/content/deliveries'
 import { fullAddress, site } from '@/content/site'
 import { getServerSideURL } from '@/utilities/getURL'
+import { businessId } from '@/utils/organization-schema'
 
 type Args = { params: Promise<{ area: string }> }
 
 const materials = [
-  'อิฐมอญ · อิฐบล็อก · อิฐมวลเบา',
-  'ปูนซีเมนต์ · ปูนสำเร็จรูป',
-  'ทราย · หิน · หินคลุก',
-  'เหล็กเส้น · เหล็กกล่อง · เหล็กรูปพรรณ',
-  'เสาเข็มคอนกรีต · ท่อคอนกรีต',
-  'ท่อ PVC · อุปกรณ์ประปา',
-  'สายไฟ · อุปกรณ์ไฟฟ้า',
-  'สีทาบ้าน TOA · ผสมสีตามสั่ง',
-  'แผ่นบอร์ด · ยิปซัม · ไม้อัด',
+  { label: 'อิฐมอญ · อิฐบล็อก · อิฐมวลเบา', href: '/catalog/bricks' },
+  { label: 'ปูนซีเมนต์ · ปูนสำเร็จรูป', href: '/catalog/cement' },
+  { label: 'ทราย · หิน · หินคลุก', href: '/catalog/sand-stone' },
+  { label: 'เหล็กเส้น · เหล็กกล่อง · เหล็กรูปพรรณ', href: '/catalog/steel' },
+  { label: 'เสาเข็มคอนกรีต · ท่อคอนกรีต', href: '/catalog/precast' },
+  { label: 'ท่อ PVC · อุปกรณ์ประปา', href: '/catalog/plumbing' },
+  { label: 'สายไฟ · อุปกรณ์ไฟฟ้า', href: '/catalog/electrical' },
+  { label: 'สีทาบ้าน TOA · ผสมสีตามสั่ง', href: '/catalog/paint-chemicals' },
+  { label: 'แผ่นบอร์ด · ยิปซัม · ไม้อัด', href: '/catalog/ceiling-wall' },
 ]
 
 export async function generateStaticParams() {
@@ -71,8 +73,18 @@ export default async function ServiceAreaPage({ params }: Args) {
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'หน้าแรก', item: `${baseURL}/` },
-        { '@type': 'ListItem', position: 2, name: 'พื้นที่จัดส่ง', item: `${baseURL}/#service-area` },
-        { '@type': 'ListItem', position: 3, name: `วัสดุก่อสร้าง ${area.name}`, item: `${baseURL}/service-areas/${area.slug}` },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'พื้นที่จัดส่ง',
+          item: `${baseURL}/#service-area`,
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: `วัสดุก่อสร้าง ${area.name}`,
+          item: `${baseURL}/service-areas/${area.slug}`,
+        },
       ],
     },
     {
@@ -80,8 +92,12 @@ export default async function ServiceAreaPage({ params }: Args) {
       '@type': 'Service',
       name: `ส่งวัสดุก่อสร้างถึงหน้างาน ${area.fullName}`,
       serviceType: 'ส่งวัสดุก่อสร้าง',
-      provider: { '@id': `${baseURL}/#hardware-store` },
-      areaServed: { '@type': 'Place', name: area.fullName },
+      provider: { '@id': businessId(baseURL) },
+      areaServed: {
+        '@type': 'Place',
+        name: area.fullName,
+        geo: { '@type': 'GeoCoordinates', latitude: area.lat, longitude: area.lng },
+      },
       url: `${baseURL}/service-areas/${area.slug}`,
     },
   ]
@@ -111,7 +127,9 @@ export default async function ServiceAreaPage({ params }: Args) {
 
             <h1 className="mt-8">
               <span className="mask-line kicker text-stone-400">
-                <span>ส่งถึงหน้างาน{area.fullName} · ห่างร้านประมาณ {area.distanceKm} กม.</span>
+                <span>
+                  ส่งถึงหน้างาน{area.fullName} · ห่างร้านประมาณ {area.distanceKm} กม.
+                </span>
               </span>
               <span className="mt-4 block text-[clamp(2.6rem,6.6vw,5.5rem)] font-semibold leading-[1.04] tracking-[-0.04em]">
                 <span className="mask-line">
@@ -125,12 +143,23 @@ export default async function ServiceAreaPage({ params }: Args) {
               </span>
             </h1>
 
-            <p className="fade-in mt-7 max-w-xl text-[1.05rem] leading-8 text-stone-300" style={{ ['--d' as string]: '380ms' }}>
+            <p
+              className="fade-in mt-7 max-w-xl text-[1.05rem] leading-8 text-stone-300"
+              style={{ ['--d' as string]: '380ms' }}
+            >
               {area.intro}
             </p>
 
-            <div className="fade-in mt-9 flex flex-col gap-3 sm:flex-row" style={{ ['--d' as string]: '480ms' }}>
-              <a href={site.line.addUrl} target="_blank" rel="noopener noreferrer" className="btn btn-line btn-lg">
+            <div
+              className="fade-in mt-9 flex flex-col gap-3 sm:flex-row"
+              style={{ ['--d' as string]: '480ms' }}
+            >
+              <a
+                href={site.line.addUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-line btn-lg"
+              >
                 <LineIcon className="h-6 w-6 text-white" />
                 แอดไลน์ ส่งรายการของ
               </a>
@@ -157,14 +186,18 @@ export default async function ServiceAreaPage({ params }: Args) {
               ส่งอะไรถึง{area.name}ได้บ้าง
             </h2>
             <p className="mt-5 max-w-md text-[0.98rem] leading-7 text-stone-600">
-              วัสดุก่อสร้างครบทั้งงานโครงสร้างและงานตกแต่ง จัดรถให้เหมาะกับของ รถกระบะเข้าซอยได้ รถ 6 ล้อและรถเครนสำหรับของหนัก
+              วัสดุก่อสร้างครบทั้งงานโครงสร้างและงานตกแต่ง จัดรถให้เหมาะกับของ รถกระบะเข้าซอยได้ รถ
+              6 ล้อและรถเครนสำหรับของหนัก
             </p>
             {area.landmarks.length > 0 && (
               <div className="mt-8">
                 <p className="text-sm font-medium text-stone-500">จุดสังเกตในพื้นที่</p>
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {area.landmarks.map((l) => (
-                    <li key={l} className="inline-flex items-center gap-1.5 rounded-full bg-concrete px-3.5 py-1.5 text-sm">
+                    <li
+                      key={l}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-concrete px-3.5 py-1.5 text-sm"
+                    >
                       <MapPin className="h-3.5 w-3.5 text-signal" />
                       {l}
                     </li>
@@ -177,12 +210,21 @@ export default async function ServiceAreaPage({ params }: Args) {
           <Reveal delay={100} className="lg:col-span-7">
             <ul className="grid gap-px overflow-hidden rounded-3xl border border-hairline bg-hairline sm:grid-cols-2">
               {materials.map((m) => (
-                <li key={m} className="bg-white px-6 py-5 text-[1.02rem] font-medium">
-                  {m}
+                <li key={m.href} className="bg-white">
+                  <Link
+                    href={m.href}
+                    className="flex h-full items-center justify-between gap-3 px-6 py-5 text-[1.02rem] font-medium transition-colors hover:bg-concrete"
+                  >
+                    {m.label}
+                    <ArrowUpRight className="h-4 w-4 shrink-0 text-stone-400" />
+                  </Link>
                 </li>
               ))}
               <li className="bg-ink px-6 py-5">
-                <Link href="/products" className="flex items-center justify-between font-medium text-paper">
+                <Link
+                  href="/catalog"
+                  className="flex items-center justify-between font-medium text-paper"
+                >
                   ดูสินค้าทั้งหมด
                   <ArrowUpRight className="h-5 w-5" />
                 </Link>
@@ -204,8 +246,19 @@ export default async function ServiceAreaPage({ params }: Args) {
           </Reveal>
           <ul className="mt-10 grid gap-4 sm:grid-cols-3">
             {photos.map((p, i) => (
-              <Reveal as="li" key={p.src} delay={i * 100} className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-stone-300">
-                <Image src={p.src} alt={p.alt} fill sizes="(min-width: 640px) 33vw, 100vw" className="object-cover" />
+              <Reveal
+                as="li"
+                key={p.src}
+                delay={i * 100}
+                className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-stone-300"
+              >
+                <Image
+                  src={p.src}
+                  alt={p.alt}
+                  fill
+                  sizes="(min-width: 640px) 33vw, 100vw"
+                  className="object-cover"
+                />
                 <span className="absolute bottom-4 left-4 rounded-full bg-black/45 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-md">
                   {p.material}
                 </span>
@@ -215,10 +268,14 @@ export default async function ServiceAreaPage({ params }: Args) {
         </div>
       </section>
 
-      <section className="bg-paper py-20 sm:py-24">
+      <Faq items={areaFaq(area)} title={`คำถามเรื่องส่งของถึง${area.name}`} />
+
+      <section className="bg-concrete py-20 sm:py-24">
         <div className="container-x">
           <Reveal>
-            <h2 className="text-[clamp(1.6rem,3.2vw,2.4rem)] font-semibold tracking-[-0.03em]">พื้นที่ใกล้เคียง</h2>
+            <h2 className="text-[clamp(1.6rem,3.2vw,2.4rem)] font-semibold tracking-[-0.03em]">
+              พื้นที่ใกล้เคียง
+            </h2>
           </Reveal>
           <Reveal as="ul" delay={80} className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {nearby.map((a) => (

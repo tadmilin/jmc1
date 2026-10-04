@@ -36,11 +36,13 @@ export const site = {
   geo: { lat: 13.780839074740534, lng: 100.4622982337261 },
 
   hours: {
-    label: 'เปิดทุกวัน 07:00–17:00',
+    label: 'เปิดจันทร์–เสาร์ 07:00–17:00 หยุดวันอาทิตย์',
+    /** Days only, for copy that already says "open"/"call". */
+    daysLabel: 'จันทร์–เสาร์',
     opens: '07:00',
     closes: '17:00',
-    /** 0 = Sunday … 6 = Saturday */
-    days: [0, 1, 2, 3, 4, 5, 6],
+    /** 0 = Sunday … 6 = Saturday. Closed on Sunday (confirmed by the owner 2026-10-04). */
+    days: [1, 2, 3, 4, 5, 6],
   },
 
   maps: {
@@ -72,7 +74,7 @@ export type Site = typeof site
 
 /** Primary navigation. Code-owned; the CMS `header` global is no longer read. */
 export const mainNav = [
-  { label: 'สินค้า', href: '/products' },
+  { label: 'สินค้า', href: '/catalog' },
   { label: 'พื้นที่จัดส่ง', href: '/#service-area' },
   { label: 'คำนวณสี', href: '/calculator' },
   { label: 'บทความ', href: '/posts' },

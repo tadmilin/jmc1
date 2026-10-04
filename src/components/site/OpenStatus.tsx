@@ -25,16 +25,22 @@ function getStatus(now: Date) {
   const mins = (hour % 24) * 60 + minute
   const open = toMinutes(site.hours.opens)
   const close = toMinutes(site.hours.closes)
-  const isOpenDay = (site.hours.days as readonly number[]).includes(day)
+  const openDays = site.hours.days as readonly number[]
+  const isOpenDay = openDays.includes(day)
   if (isOpenDay && mins >= open && mins < close) {
     return { open: true, label: `เปิดอยู่ · ปิด ${site.hours.closes} น.` }
   }
-  const beforeOpen = isOpenDay && mins < open
-  return {
-    open: false,
-    label: `ปิดแล้ว · เปิด ${site.hours.opens} น.${beforeOpen ? '' : ' พรุ่งนี้'}`,
+  if (isOpenDay && mins < open) {
+    return { open: false, label: `ปิดแล้ว · เปิด ${site.hours.opens} น.` }
   }
+  // Next open day after today: 1 = tomorrow, otherwise name the weekday (e.g. Saturday evening → Monday).
+  let ahead = 1
+  while (ahead < 7 && !openDays.includes((day + ahead) % 7)) ahead++
+  const when = ahead === 1 ? 'พรุ่งนี้' : `วัน${thaiDayNames[(day + ahead) % 7]}`
+  return { open: false, label: `ปิดแล้ว · เปิด${when} ${site.hours.opens} น.` }
 }
+
+const thaiDayNames = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์']
 
 /** Live "open now" pill. Renders the static hours on the server, then swaps to live status after mount. */
 export function OpenStatus({ className, tone = 'dark' }: { className?: string; tone?: 'dark' | 'light' }) {

@@ -19,7 +19,7 @@ Products stay online (239 products, 24 categories) and remain reachable from nav
 | Name | จงมีชัยค้าวัสดุ (JMC) |
 | Address | 38,40 ปากซอยชักพระ 6 ถนนชักพระ แขวงตลิ่งชัน เขตตลิ่งชัน กรุงเทพฯ 10170 |
 | Geo | 13.780839, 100.462298 |
-| Hours | เปิดทุกวัน 07:00–17:00 |
+| Hours | เปิดจันทร์–เสาร์ 07:00–17:00 หยุดวันอาทิตย์ |
 | Phone | 02-434-8319 |
 | LINE | @308aoxno · `https://lin.ee/uSpo9iT` |
 | Facebook | `https://www.facebook.com/jmc1990lekmor` |
@@ -75,9 +75,25 @@ The "how ordering works" steps section was removed from home on owner request (2
 Target the same zone as the shop's Google Maps pin: ตลิ่งชัน and neighbouring areas — ชักพระ, บางขุนนนท์, สวนผัก, บรมราชชนนี, ปิ่นเกล้า, จรัญสนิทวงศ์, บางพลัด, บางกอกน้อย, ท่าพระ, พระราม 5, บางกรวย.
 
 - `src/content/areas.ts` is the only area list. Area pages, `service-areas-sitemap.xml`, the home service-area section and LocalBusiness `areaServed` all import it.
-- JSON-LD: `HardwareStore` (LocalBusiness) with NAP, geo, `openingHoursSpecification` 07:00–17:00 daily, `areaServed`, `sameAs` (Facebook, LINE); `FAQPage` on home; `BreadcrumbList` on area pages. The home layout's old CMS `code` block carried a LocalBusiness snippet — the code-owned version replaces it.
+- JSON-LD: `HardwareStore` (LocalBusiness) with NAP, geo, `openingHoursSpecification` Monday–Saturday 07:00–17:00 (Sunday closed), `areaServed`, `sameAs` (Facebook, LINE); `FAQPage` on home; `BreadcrumbList` on area pages. The home layout's old CMS `code` block carried a LocalBusiness snippet — the code-owned version replaces it.
 - Keep existing metadata titles/descriptions from `layout.tsx` and `page.tsx` as the baseline; move the site-level strings into `src/content/site.ts` so they no longer need the CMS.
 - Photo alt text names the material and the area (e.g. "ส่งเสาเข็มคอนกรีตถึงหน้างาน ย่านตลิ่งชัน").
+- One business entity: `src/utils/organization-schema.ts` builds the `HardwareStore` (`@id` `/#hardware-store`) and `WebSite` (`/#website`) from `site.ts`, `areas.ts` and the catalogue; every other JSON-LD block points at them by `@id` instead of repeating NAP. No `aggregateRating` (self-serving ratings are ineligible and the numbers went stale), no "ส่งฟรี"/"ราคาโรงงาน"/"อันดับ 1" claims, hours only from `site.ts`.
+- FAQPage JSON-LD is only emitted next to visible questions: `<Faq items title />` renders both. Pages with FAQs: home, `/contact`, `/construction-materials-near-me`, each `/service-areas/[area]` (`areaFaq()` in `areas.ts`), each catalogue group and item page.
+- AEO: `/llms.txt` (shop brief) and `/llms-full.txt` (every catalogue item) are generated from the content files. `robots.ts` keeps `/_next/` crawlable (Google needs the CSS/JS and `/_next/image`), closes `/api/` except product images, and lists the AI search crawlers explicitly with the same rules.
+- Audit notes and verification for the 2026-10-04 pass: `docs/seo-aeo-2026-10-04.md`.
+
+## Material catalogue
+
+Owner request (2026-10-04): show every construction material a big-box store carries (Thai Watsadu / Global House range), without the owner having to list products, so product searches land on this site; each product gets a good-looking detail page that ends in LINE or a call. Scope: construction materials only — structure, roofing, walls/ceilings, doors/windows, tiles, paint and chemicals, plumbing, bathroom, every electrical installation part, tools and fasteners. Excluded: appliances, garden/agriculture, kitchenware, IT/network gear (network switches, PoE).
+
+- Data: `src/content/catalog/` — one file per group (14 groups, ~300 items), types in `types.ts`, helpers and FAQ generators in `index.ts`. Rows are product types with common sizes and the shop's own descriptions, uses and tips — never copied from another store. `brands` are makes the shop can order; stock and price are confirmed on LINE. No prices are published.
+- Pages: `/catalog` (search + group tiles), `/catalog/[group]` (subgroups, brand chips, item cards, group FAQ), `/catalog/[group]/[item]` (description, spec chips, spec sheet, uses, tips, other names, how to order, item FAQ, related items). All static (`dynamicParams = false`).
+- Actions: "ถามราคาทาง LINE" opens the OA chat with "สอบถามราคา <item> (<spec>)" prefilled (`quoteMessage()`); the call button dials `site.phone`. The add-friend link sits under the hero buttons.
+- Images: no product photos and no AI images (owner decided 2026-10-04 not to use an image API). Groups with a matching real delivery photo show it, labelled "ภาพงานส่งจริงจากร้าน"; the rest use the `SpecPlate` icon visual.
+- Structured data: BreadcrumbList + CollectionPage/ItemList on index and group pages, BreadcrumbList + ItemPage on item pages, FAQPage via `<Faq>`. Item pages deliberately do not emit `Product`: Google requires a price on every Offer, so unpriced Product items would only show up as invalid in Search Console.
+- Linked from: header "สินค้า", footer "หมวดสินค้า", home category section button, service-area material list, `catalog-sitemap.xml`, `llms.txt`/`llms-full.txt`, WebSite `SearchAction` (`/catalog?q=`).
+- To add an item: add a row (unique English `slug`, `name`, `spec`, `desc`, `uses`) to the group file. Slugs are URLs — do not rename once published.
 
 ## Facebook photos
 
@@ -118,6 +134,9 @@ Phase 2 and 3 start only after the owner confirms who edits content and how ofte
 - [x] Phase 1 (2026-10-01): tokens + Anuphan font, `src/content/*`, `SiteHeader`, `ContactDock` (mobile bar + desktop LINE pill), code-owned home (`src/components/home/*`), `SiteFooter`, code-owned `/contact`, rebuilt `/service-areas/[area]` (12 areas incl. new บางกอกน้อย, ทวีวัฒนา), JSON-LD from content files, product card "สอบถามราคา" for zero prices, legacy blue/indigo/gray utilities remapped to the ink/stone palette in `tailwind.config.cjs`. `pnpm build` passes; checked at 390px and 1440px.
 - [x] Follow-up (2026-10-01): blue/white retheme, steps section off home, delivery gallery moved under the hero, promo poster row, full-colour brand logos. Build passes; checked at 390px and 1440px.
 - [x] Facebook photos (2026-10-01): loader + webhook, static fallback. Parser checked against fixture posts; build with dummy env keeps `/` and near-me as 5-minute ISR; webhook verify/signature/revalidate checked locally. Waiting on the owner's Meta app + Railway env (see "Facebook photos → Setup").
+- [x] SEO/AEO pass (2026-10-04): fixed generic `<title>` on every product and category page, broken og:image, `/_next/` blocked in robots, hreflang pointing every page at home, contradictory hours/"ส่งฟรี" in JSON-LD, FAQ schema without visible questions on near-me; one HardwareStore entity; product pages now render their content on the server; BlogPosting on posts; area FAQs; sitemaps without fake lastmod; `/llms.txt`, `/llms-full.txt`. Details in `docs/seo-aeo-2026-10-04.md`.
+- [x] Opening hours confirmed by the owner (2026-10-04): Monday–Saturday 07:00–17:00, closed Sunday. `site.ts` `hours` drives the header, footer, open/closed pill, FAQ answers, meta descriptions, `llms.txt` and JSON-LD; Google Business Profile must match.
+- [x] Material catalogue (2026-10-04): `src/content/catalog/`, `/catalog`, 14 group pages, ~300 item pages. See "Material catalogue".
 - [ ] Phase 2: export script + JSON adapters
 - [ ] Phase 3: remove Payload
 
@@ -133,6 +152,9 @@ Phase 2 and 3 start only after the owner confirms who edits content and how ofte
 | Facebook Page photos (loader + webhook) | `src/data/facebook.ts`, `src/app/api/facebook/webhook/route.ts` |
 | FAQ (also FAQPage JSON-LD) | `src/content/faq.ts` |
 | Category tiles (Payload adapter) | `src/data/categories.ts` |
+| Material catalogue (groups, items, FAQ generators) | `src/content/catalog/*` |
+| Business / website JSON-LD | `src/utils/organization-schema.ts` |
+| AI brief | `src/app/llms.txt/route.ts`, `src/app/llms-full.txt/route.ts` |
 | Motion primitives | `src/components/site/Reveal.tsx`, `CountUp.tsx`, keyframes in `globals.css` |
 
 Unused after phase 1 (kept until phase 3): `src/Header/*`, `src/Footer/*` (CMS globals still exist in admin), `src/components/FloatingButtons`, the CMS `home` page document.
@@ -140,6 +162,7 @@ Unused after phase 1 (kept until phase 3): `src/Header/*`, `src/Footer/*` (CMS g
 ## Open questions for the owner
 
 - Who edits products/prices/articles after the CMS is gone, and how often? (Decides repo files vs. Google Sheet.)
-- Is delivery free, and under what conditions? Until answered, copy says "ส่งถึงหน้างาน" without "ฟรี".
+- Is delivery free, and under what conditions? Until answered, copy says "ส่งถึงหน้างาน" without "ฟรี". (2026-10-04: the remaining "ส่งฟรี" claims in metadata and JSON-LD were removed.)
+- Catalogue: which brands the shop really stocks per group (the `brands` lists are a proposal), and whether some catalogue items should be removed because the shop cannot get them.
 - Which brands exactly to show on the brand wall (current list is a proposal).
 - Should callback requests also notify the owner outside LINE (LINE Messaging API push or email)? Needs a channel token or SMTP credentials.

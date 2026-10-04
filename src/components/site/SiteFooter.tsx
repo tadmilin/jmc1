@@ -4,6 +4,7 @@ import React from 'react'
 import { ArrowUpRight, Clock, MapPin, Phone } from 'lucide-react'
 
 import { serviceAreas } from '@/content/areas'
+import { catalog, catalogPath } from '@/content/catalog'
 import { fullAddress, mainNav, site } from '@/content/site'
 import { BrandMark, LineIcon } from './icons'
 
@@ -12,7 +13,10 @@ export function SiteFooter() {
 
   return (
     <footer className="relative mt-auto overflow-hidden bg-ink text-paper">
-      <div className="grid-lines pointer-events-none absolute inset-0 opacity-60" aria-hidden="true" />
+      <div
+        className="grid-lines pointer-events-none absolute inset-0 opacity-60"
+        aria-hidden="true"
+      />
 
       <div className="container-x relative pb-10 pt-20 lg:pt-28">
         <div className="grid gap-14 lg:grid-cols-12">
@@ -22,8 +26,8 @@ export function SiteFooter() {
               <span className="text-xl font-bold tracking-tight">{site.name}</span>
             </Link>
             <p className="mt-6 max-w-md text-[0.95rem] leading-7 text-stone-400">
-              ร้านวัสดุก่อสร้างย่านตลิ่งชัน ประสบการณ์กว่า {site.facts.years} ปี อิฐ หิน ปูน ทราย เหล็ก ประปา ไฟฟ้า สี
-              ส่งถึงหน้างานด้วยรถของร้าน
+              ร้านวัสดุก่อสร้างย่านตลิ่งชัน ประสบการณ์กว่า {site.facts.years} ปี อิฐ หิน ปูน ทราย
+              เหล็ก ประปา ไฟฟ้า สี ส่งถึงหน้างานด้วยรถของร้าน
             </p>
 
             <ul className="mt-8 space-y-4 text-[0.95rem]">
@@ -50,18 +54,27 @@ export function SiteFooter() {
               <ul className="mt-5 space-y-3 text-[0.95rem]">
                 {mainNav.map((item) => (
                   <li key={item.href}>
-                    <Link href={item.href} className="link-underline text-stone-300 hover:text-paper">
+                    <Link
+                      href={item.href}
+                      className="link-underline text-stone-300 hover:text-paper"
+                    >
                       {item.label}
                     </Link>
                   </li>
                 ))}
                 <li>
-                  <Link href="/categories" className="link-underline text-stone-300 hover:text-paper">
+                  <Link
+                    href="/categories"
+                    className="link-underline text-stone-300 hover:text-paper"
+                  >
                     หมวดหมู่สินค้า
                   </Link>
                 </li>
                 <li>
-                  <Link href="/quotation" className="link-underline text-stone-300 hover:text-paper">
+                  <Link
+                    href="/quotation"
+                    className="link-underline text-stone-300 hover:text-paper"
+                  >
                     ขอใบเสนอราคา
                   </Link>
                 </li>
@@ -86,7 +99,13 @@ export function SiteFooter() {
 
           <div className="lg:col-span-2">
             <div className="rounded-3xl bg-white p-4 text-ink sm:max-w-[12rem]">
-              <Image src={site.line.qrSrc} alt={`QR Code แอดไลน์ ${site.line.id}`} width={176} height={176} className="h-auto w-full" />
+              <Image
+                src={site.line.qrSrc}
+                alt={`QR Code แอดไลน์ ${site.line.id}`}
+                width={176}
+                height={176}
+                className="h-auto w-full"
+              />
               <p className="mt-3 text-center font-mono text-[0.8rem]">{site.line.id}</p>
             </div>
             <a
@@ -109,7 +128,23 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-20 flex flex-col gap-4 border-t border-white/10 pt-8 text-[0.82rem] text-stone-500 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-16 border-t border-white/10 pt-10">
+          <h3 className="kicker text-stone-500">หมวดสินค้า</h3>
+          <ul className="mt-5 grid grid-cols-1 gap-x-6 gap-y-3 text-[0.95rem] sm:grid-cols-2 lg:grid-cols-4">
+            {catalog.map((g) => (
+              <li key={g.slug}>
+                <Link
+                  href={catalogPath(g)}
+                  className="link-underline text-stone-300 hover:text-paper"
+                >
+                  {g.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="mt-12 flex flex-col gap-4 border-t border-white/10 pt-8 text-[0.82rem] text-stone-500 sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {year} {site.name} · {site.address.short}
           </p>

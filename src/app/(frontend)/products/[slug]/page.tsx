@@ -6,6 +6,10 @@ import { cache } from 'react'
 import ProductDetailClient from './page.client'
 import { generateMeta } from '@/utilities/generateMeta'
 import { hasDatabaseUri } from '@/utilities/buildUtils'
+import { getServerSideURL } from '@/utilities/getURL'
+import StructuredData from '@/components/SEO/StructuredData'
+import { generateBreadcrumbSchema } from '@/utils/organization-schema'
+import { generateProductSchema } from '@/utils/seo'
 
 export const revalidate = 3600
 export const dynamicParams = true
@@ -38,14 +42,27 @@ type Args = {
 
 export default async function ProductPage({ params: paramsPromise }: Args) {
   const { slug } = await paramsPromise
-  
+
   const product = await queryProductBySlug({ slug })
 
   if (!product) {
     return notFound()
   }
 
-  return <ProductDetailClient product={product} />
+  const baseUrl = getServerSideURL()
+  const breadcrumbSchema = generateBreadcrumbSchema([
+    { name: 'หน้าแรก', url: `${baseUrl}/` },
+    { name: 'สินค้า', url: `${baseUrl}/products` },
+    { name: product.title, url: `${baseUrl}/products/${encodeURIComponent(product.slug || '')}` },
+  ])
+
+  return (
+    <>
+      <StructuredData data={generateProductSchema(product, baseUrl)} />
+      <StructuredData data={breadcrumbSchema} />
+      <ProductDetailClient product={product} />
+    </>
+  )
 }
 
 export async function generateMetadata({ params: paramsPromise }: Args): Promise<Metadata> {
@@ -81,4 +98,3 @@ const queryProductBySlug = cache(async ({ slug }: { slug: string }) => {
 
   return result.docs?.[0] || null
 })
-

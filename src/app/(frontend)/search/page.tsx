@@ -83,8 +83,8 @@ export default async function Page({ searchParams: searchParamsPromise }: Args) 
 
 export function generateMetadata(): Metadata {
   return {
-    title: `ค้นหาสินค้า | JMC Company`,
-    description: 'ค้นหาท่อ PVC ข้อต่อ ปั๊มน้ำ และอุปกรณ์ประปา',
+    title: 'ค้นหาสินค้า | จงมีชัยค้าวัสดุ',
+    description: 'ค้นหาวัสดุก่อสร้างในร้านจงมีชัยค้าวัสดุ ตลิ่งชัน',
     robots: {
       index: false,
       follow: true,

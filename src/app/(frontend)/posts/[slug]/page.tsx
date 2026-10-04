@@ -14,6 +14,11 @@ import { PostHero } from '@/heros/PostHero'
 import { generateMeta } from '@/utilities/generateMeta'
 import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
+import StructuredData from '@/components/SEO/StructuredData'
+import { site } from '@/content/site'
+import { getServerSideURL } from '@/utilities/getURL'
+import { businessId } from '@/utils/organization-schema'
+import { absoluteMediaUrl } from '@/utils/seo'
 
 // ISR — render ครั้งแรกตาม request, cache 1 ชั่วโมง
 export const revalidate = 3600
@@ -32,8 +37,45 @@ export default async function Post({ params: paramsPromise }: Args) {
 
   if (!post) return <PayloadRedirects url={url} />
 
+  const baseUrl = getServerSideURL()
+  const postUrl = `${baseUrl}/posts/${encodeURIComponent(post.slug || slug)}`
+  const image = absoluteMediaUrl(
+    (post.meta?.image || post.heroImage) as Parameters<typeof absoluteMediaUrl>[0],
+    baseUrl,
+  )
+  const authors = (post.populatedAuthors || []).map((a) => a?.name).filter(Boolean)
+  const articleSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    '@id': `${postUrl}#article`,
+    headline: post.title,
+    url: postUrl,
+    mainEntityOfPage: postUrl,
+    inLanguage: 'th-TH',
+    ...(post.meta?.description && { description: post.meta.description }),
+    ...(image && { image: [image] }),
+    datePublished: post.publishedAt || post.createdAt,
+    dateModified: post.updatedAt,
+    author:
+      authors.length > 0
+        ? authors.map((name) => ({ '@type': 'Person', name }))
+        : { '@id': businessId(baseUrl) },
+    publisher: { '@id': businessId(baseUrl) },
+  }
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'หน้าแรก', item: `${baseUrl}/` },
+      { '@type': 'ListItem', position: 2, name: `บทความ ${site.name}`, item: `${baseUrl}/posts` },
+      { '@type': 'ListItem', position: 3, name: post.title, item: postUrl },
+    ],
+  }
+
   return (
     <article className="bg-white min-h-screen">
+      <StructuredData data={articleSchema} />
+      <StructuredData data={breadcrumbSchema} />
       <PageClient />
 
       {/* Allows redirects for valid pages too */}

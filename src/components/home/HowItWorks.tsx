@@ -7,7 +7,7 @@ import { site } from '@/content/site'
 const steps = [
   {
     title: 'แอดไลน์ หรือโทรหาเรา',
-    body: `แอด ${site.line.id} หรือโทร ${site.phone.display} ทุกวัน 07:00–17:00`,
+    body: `แอด ${site.line.id} หรือโทร ${site.phone.display} ${site.hours.daysLabel} ${site.hours.opens}–${site.hours.closes}`,
   },
   {
     title: 'ส่งรายการของ',

@@ -67,7 +67,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const { isEnabled } = await draftMode()
-  const baseURL = getServerSideURL()
 
   const organizationSchema = generateOrganizationSchema()
   const websiteSchema = generateWebSiteSchema()
@@ -91,9 +90,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <meta name="business:contact_data:postal_code" content={site.address.postalCode} />
         <meta name="business:contact_data:country_name" content="Thailand" />
         <meta name="business:contact_data:phone_number" content={site.phone.e164} />
-
-        <link rel="alternate" hrefLang="th" href={`${baseURL}/`} />
-        <link rel="alternate" hrefLang="x-default" href={`${baseURL}/`} />
 
         <StructuredData data={organizationSchema} />
         <StructuredData data={websiteSchema} />

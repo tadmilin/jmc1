@@ -1,101 +1,27 @@
-import { unstable_cache } from 'next/cache'
 import { getServerSideURL } from '@/utilities/getURL'
 
-const getPagesSitemap = unstable_cache(
-  async () => {
-    const SITE_URL = getServerSideURL()
-    const dateFallback = new Date().toISOString()
-
-      // ใช้ fallback data ที่ถูกต้องแทน เพื่อหลีกเลี่ยง URL ซ้ำ
-      const sitemap = [
-        {
-          loc: `${SITE_URL}/`,
-          lastmod: dateFallback,
-          changefreq: 'daily',
-          priority: 1.0,
-        },
-        {
-          loc: `${SITE_URL}/search`,
-          lastmod: dateFallback,
-          changefreq: 'weekly',
-          priority: 0.5,
-        },
-        {
-          loc: `${SITE_URL}/posts`,
-          lastmod: dateFallback,
-          changefreq: 'weekly',
-          priority: 0.7,
-        },
-        {
-          loc: `${SITE_URL}/construction-materials-near-me`,
-          lastmod: dateFallback,
-          priority: 0.9,
-          changefreq: 'weekly',
-        },
-        {
-          loc: `${SITE_URL}/aboutus`,
-          lastmod: dateFallback,
-          changefreq: 'monthly',
-          priority: 0.6,
-        },
-        {
-          loc: `${SITE_URL}/contact`,
-          lastmod: dateFallback,
-          changefreq: 'monthly',
-          priority: 0.7,
-        },
-        {
-          loc: `${SITE_URL}/quotation`,
-          lastmod: dateFallback,
-          changefreq: 'monthly',
-          priority: 0.6,
-        },
-        {
-          loc: `${SITE_URL}/calculator`,
-          lastmod: dateFallback,
-          changefreq: 'monthly',
-          priority: 0.5,
-        },
-        {
-          loc: `${SITE_URL}/catalogs`,
-          lastmod: dateFallback,
-          changefreq: 'weekly',
-          priority: 0.8,
-        },
-        {
-          loc: `${SITE_URL}/categories`,
-          lastmod: dateFallback,
-          changefreq: 'weekly',
-          priority: 0.8,
-        },
-      ]
-
-      return sitemap
-  },
-  ['pages-sitemap'],
-  {
-    tags: ['pages-sitemap'],
-    revalidate: 3600, // 1 hour
-  },
-)
+// Code-owned and CMS pages that exist at fixed paths. No <lastmod>: these pages have no reliable
+// modified date, and a lastmod that always says "now" teaches Google to ignore the field.
+// /search is left out on purpose — it is noindex.
+const paths = [
+  '/',
+  '/construction-materials-near-me',
+  '/products',
+  '/categories',
+  '/posts',
+  '/contact',
+  '/aboutus',
+  '/quotation',
+  '/catalogs',
+  '/calculator',
+]
 
 export async function GET() {
-  const sitemap = await getPagesSitemap()
+  const SITE_URL = getServerSideURL()
 
-  // สร้าง XML sitemap แบบ manual เพื่อควบคุม content-type และ XML declaration
   const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:mobile="http://www.google.com/schemas/sitemap-mobile/1.0" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
-${sitemap
-  .map((item) => {
-    const priority = item.priority
-      ? `<priority>${item.priority}</priority>`
-      : '<priority>0.5</priority>'
-    const changefreq = item.changefreq
-      ? `<changefreq>${item.changefreq}</changefreq>`
-      : '<changefreq>monthly</changefreq>'
-    return `<url><loc>${item.loc}</loc><lastmod>${item.lastmod}</lastmod>${changefreq}${priority}</url>`
-  })
-  .join('\n')}
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${paths.map((p) => `  <url><loc>${SITE_URL}${p}</loc></url>`).join('\n')}
 </urlset>`
 
   return new Response(sitemapXml, {

@@ -2,10 +2,10 @@ import { getServerSideURL } from '@/utilities/getURL'
 
 export async function GET(): Promise<Response> {
   const SITE_URL = getServerSideURL()
-  const lastmod = new Date().toISOString()
 
   const sitemaps = [
     `${SITE_URL}/pages-sitemap.xml`,
+    `${SITE_URL}/catalog-sitemap.xml`,
     `${SITE_URL}/posts-sitemap.xml`,
     `${SITE_URL}/products-sitemap.xml`,
     `${SITE_URL}/categories-sitemap.xml`,
@@ -14,7 +14,7 @@ export async function GET(): Promise<Response> {
 
   const sitemapIndex = `<?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${sitemaps.map((url) => `  <sitemap>\n    <loc>${url}</loc>\n    <lastmod>${lastmod}</lastmod>\n  </sitemap>`).join('\n')}
+${sitemaps.map((url) => `  <sitemap><loc>${url}</loc></sitemap>`).join('\n')}
 </sitemapindex>`
 
   return new Response(sitemapIndex, {
