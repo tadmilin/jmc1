@@ -19,28 +19,16 @@ import {
   makeSearchRows,
 } from '@/content/catalog'
 import { site } from '@/content/site'
+import { featureMetadata } from '@/utilities/featureMetadata'
 import { getServerSideURL } from '@/utilities/getURL'
 import { businessId, websiteId } from '@/utils/organization-schema'
 
 const total = catalogItemCount()
 
 export async function generateMetadata(): Promise<Metadata> {
-  const url = `${getServerSideURL()}/catalog`
   const title = `วัสดุก่อสร้างและเครื่องมือช่าง ตลิ่งชัน | ${site.name}`
   const description = `ค้นหาวัสดุก่อสร้าง ${total} รายการ ทั้งประปา ไฟฟ้า สี เคมีภัณฑ์ เหล็ก ไม้ กระเบื้อง และอุปกรณ์ก่อสร้างที่${site.address.short} เช็กสต็อกทาง LINE ${site.line.id}`
-  return {
-    title,
-    description,
-    alternates: { canonical: url },
-    openGraph: {
-      title,
-      description,
-      url,
-      locale: 'th_TH',
-      type: 'website',
-      images: [{ url: `${getServerSideURL()}${site.seo.ogImage}`, width: 1200, height: 630 }],
-    },
-  }
+  return featureMetadata('catalog', { title, description })
 }
 
 export const revalidate = 300

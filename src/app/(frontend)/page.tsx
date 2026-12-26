@@ -37,9 +37,9 @@ export default async function HomePage() {
   return (
     <main id="main">
       <Hero />
-      <CategoryGrid home />
       <DeliveryGallery items={deliveries} />
       <PromoBanner items={promos} />
+      <CategoryGrid home />
       <BrandWall />
       <CategoryBento />
       <ServiceArea />

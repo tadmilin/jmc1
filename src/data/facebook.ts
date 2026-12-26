@@ -15,7 +15,7 @@
  * the next page view. Setup steps: docs/redesign-2026.md → "Facebook photos".
  */
 import { deliveries as staticDeliveries, type Delivery } from '@/content/deliveries'
-import { promos as staticPromos, type Promo } from '@/content/promos'
+import { deliveryPosters, promos as staticPromos, type Promo } from '@/content/promos'
 
 export const FACEBOOK_CACHE_TAG = 'facebook-posts'
 export const REVALIDATE_SECONDS = 300
@@ -146,11 +146,13 @@ export function parseShowcase(posts: GraphPost[], sizes: GraphPhotoSizes = {}): 
   return { deliveries, promos }
 }
 
-/** Facebook items first; promos replace the static set (a reposted poster must not show twice). */
+/** Tagged Facebook promos take the place of the original three campaign posters. */
 export function mergeShowcase(fb: FacebookShowcase): FacebookShowcase {
   return {
     deliveries: [...fb.deliveries, ...staticDeliveries].slice(0, MAX_DELIVERIES),
-    promos: (fb.promos.length > 0 ? fb.promos : staticPromos).slice(0, MAX_PROMOS),
+    promos: fb.promos.length
+      ? [...fb.promos.slice(0, MAX_PROMOS), ...deliveryPosters]
+      : [...deliveryPosters, ...staticPromos],
   }
 }
 

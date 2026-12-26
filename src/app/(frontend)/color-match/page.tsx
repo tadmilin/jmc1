@@ -4,32 +4,15 @@ import { ArrowUpRight, LockKeyhole } from 'lucide-react'
 
 import { Faq } from '@/components/home/Faq'
 import { site } from '@/content/site'
-import { getServerSideURL } from '@/utilities/getURL'
+import { featureMetadata } from '@/utilities/featureMetadata'
 import { totalColors } from '@/utils/toa-color'
 import { ColorMatcher } from './ColorMatcher'
 
-const title = 'เทียบสี TOA จากรูปภาพและค้นรหัสสี'
-const description =
-  'แตะสีผนังเพื่อเทียบเฉดใกล้เคียงกับ TOA Color World และ Color World Expert หรืออ่านรหัสจากรูปฉลากก่อนสั่งผสมสีที่ชักพระ ตลิ่งชัน'
-const url = getServerSideURL() + '/color-match'
-export const metadata: Metadata = {
-  title: `${title} | ${site.name} ตลิ่งชัน`,
-  description,
-  alternates: { canonical: url },
-  openGraph: {
-    title,
-    description,
-    url,
-    images: [
-      {
-        url: '/images/catalog/toa-room.webp',
-        width: 1536,
-        height: 1024,
-        alt: 'ตัวอย่างผนังสีเขียวสำหรับทดลองเทียบสี',
-      },
-    ],
-  },
-}
+export const metadata: Metadata = featureMetadata('color-match', {
+  title: `เทียบสี TOA จากรูปภาพและค้นรหัสสี | ${site.name} ตลิ่งชัน`,
+  description:
+    'แตะสีผนังเพื่อเทียบเฉดใกล้เคียงกับ TOA Color World และ Color World Expert หรืออ่านรหัสจากรูปฉลากก่อนสั่งผสมสีที่ชักพระ ตลิ่งชัน',
+})
 
 const faq = [
   {

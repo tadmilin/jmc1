@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import React, { useCallback, useEffect, useRef, useState } from 'react'
 
 import { LineIcon } from '@/components/site/icons'
@@ -10,21 +11,22 @@ import { lineMessageUrl, site } from '@/content/site'
 
 /**
  * Full-bleed row of square promo posters: 1 per view on phones, 2 on tablets, 3 on desktop.
- * More than fit scroll sideways with snap; the dots only show while the row overflows.
+ * A single scroll position drives the visible range, arrows, and swipe gestures.
  */
 export function PromoBanner({ items }: { items: Promo[] }) {
   const track = useRef<HTMLUListElement>(null)
   const [active, setActive] = useState(0)
-  const [overflow, setOverflow] = useState(false)
+  const [visible, setVisible] = useState(1)
 
   const update = useCallback(() => {
     const el = track.current
     if (!el) return
-    const card = el.querySelector('li')
-    const w = card ? card.getBoundingClientRect().width : el.clientWidth
-    setActive(Math.round(el.scrollLeft / Math.max(w, 1)))
-    setOverflow(el.scrollWidth - el.clientWidth > 4)
-  }, [])
+    const step = el.querySelectorAll('li')[1]?.offsetLeft
+    if (!step) return
+    const count = Math.max(1, Math.round(el.clientWidth / step))
+    setVisible(count)
+    setActive(Math.max(0, Math.min(items.length - count, Math.round(el.scrollLeft / step))))
+  }, [items.length])
 
   useEffect(() => {
     update()
@@ -35,7 +37,10 @@ export function PromoBanner({ items }: { items: Promo[] }) {
   const goTo = (i: number) => {
     const el = track.current
     const card = el?.querySelectorAll('li')[i]
-    if (el && card) el.scrollTo({ left: card.offsetLeft, behavior: 'smooth' })
+    if (el && card) {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      el.scrollTo({ left: card.offsetLeft, behavior: reduced ? 'instant' : 'smooth' })
+    }
   }
 
   if (items.length === 0) return null
@@ -48,9 +53,9 @@ export function PromoBanner({ items }: { items: Promo[] }) {
             <p className="eyebrow text-signal-300">Ready to ship</p>
             <h2
               id="promos-title"
-              className="mt-4 text-[clamp(1.9rem,4.2vw,3.25rem)] font-semibold leading-[1.08] tracking-[-0.03em]"
+              className="mt-4 text-[clamp(1.9rem,4.2vw,3.25rem)] font-semibold leading-tight tracking-[-0.03em]"
             >
-              สินค้าพร้อมส่ง ทักแชทสั่งได้เลย
+              สินค้าพร้อมส่ง <span className="inline-block">ทักแชทสั่งได้เลย</span>
             </h2>
           </div>
           <a
@@ -68,7 +73,7 @@ export function PromoBanner({ items }: { items: Promo[] }) {
       <ul
         ref={track}
         onScroll={update}
-        className="no-scrollbar flex snap-x snap-mandatory gap-0.5 overflow-x-auto bg-ink"
+        className="no-scrollbar relative flex snap-x snap-mandatory gap-0.5 overflow-x-auto bg-ink"
       >
         {items.map((p) => (
           <li key={p.src} className="w-full shrink-0 snap-start sm:w-[calc((100%-2px)/2)] lg:w-[calc((100%-4px)/3)]">
@@ -91,22 +96,31 @@ export function PromoBanner({ items }: { items: Promo[] }) {
         ))}
       </ul>
 
-      <div className={overflow ? 'flex justify-center gap-2 py-5' : 'hidden'}>
-        {items.map((p, i) => (
+      {items.length > visible && (
+        <div className="container-x flex items-center justify-center gap-5 py-4">
           <button
-            key={p.src}
             type="button"
-            onClick={() => goTo(i)}
-            aria-label={`ไปที่โปร ${i + 1}: ${p.title}`}
-            aria-current={active === i || undefined}
-            className="flex h-6 w-6 items-center justify-center"
+            onClick={() => goTo(Math.max(0, active - visible))}
+            disabled={active === 0}
+            aria-label="ดูสินค้าพร้อมส่งชุดก่อนหน้า"
+            className="grid h-11 w-11 place-items-center rounded-full border border-white/50 hover:bg-white/15 disabled:opacity-35"
           >
-            <span
-              className={`block h-1.5 rounded-full transition-all duration-300 ${active === i ? 'w-6 bg-signal-300' : 'w-1.5 bg-white/30'}`}
-            />
+            <ArrowLeft size={20} />
           </button>
-        ))}
-      </div>
+          <span className="min-w-24 text-center font-mono text-sm" aria-live="polite">
+            {active + 1}{visible > 1 && `–${active + visible}`} / {items.length}
+          </span>
+          <button
+            type="button"
+            onClick={() => goTo(Math.min(items.length - visible, active + visible))}
+            disabled={active + visible >= items.length}
+            aria-label="ดูสินค้าพร้อมส่งชุดถัดไป"
+            className="grid h-11 w-11 place-items-center rounded-full border border-white/50 hover:bg-white/15 disabled:opacity-35"
+          >
+            <ArrowRight size={20} />
+          </button>
+        </div>
+      )}
     </section>
   )
 }

@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import React, { useEffect, useRef } from 'react'
@@ -7,7 +8,7 @@ import { ArrowUpRight, LayoutGrid, Menu, Phone, Search, X } from 'lucide-react'
 
 import { mainNav, site } from '@/content/site'
 import { cn } from '@/utilities/ui'
-import { BrandMark, LineIcon } from './icons'
+import { LineIcon } from './icons'
 import { OpenStatus } from './OpenStatus'
 
 const [products, ...links] = mainNav
@@ -69,7 +70,18 @@ export function SiteHeader() {
             className="flex min-w-0 items-center gap-2.5"
             aria-label={`${site.name} หน้าแรก`}
           >
-            <BrandMark className="h-10 w-10 shrink-0 max-[309px]:hidden max-[349px]:h-8 max-[349px]:w-8 lg:h-11 lg:w-11" />
+            {/* Show the mark from the supplied lockup beside the accessible shop name. */}
+            <span className="relative block aspect-[1.54] w-14 shrink-0 overflow-hidden max-[349px]:w-10 lg:w-[4.5rem]">
+              <Image
+                src="/images/jmc-shop-logo.png"
+                alt=""
+                width={500}
+                height={500}
+                unoptimized
+                priority
+                className="absolute -left-[20%] -top-[7%] w-[140%] max-w-none"
+              />
+            </span>
             <span className="flex min-w-0 flex-col leading-tight text-ink">
               <span className="truncate text-[1.05rem] font-bold tracking-tight max-[349px]:text-sm sm:text-xl">
                 {site.name}

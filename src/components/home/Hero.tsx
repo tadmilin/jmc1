@@ -1,48 +1,50 @@
-import Image from 'next/image'
 import React from 'react'
 import { ArrowUpRight, Clock3, MapPin, Phone, Truck } from 'lucide-react'
 
 import { CountUp } from '@/components/site/CountUp'
 import { LineIcon } from '@/components/site/icons'
 import { site } from '@/content/site'
+import { HeroSlides } from './HeroSlides'
 
 export function Hero() {
   return (
     <section className="bg-white text-ink">
-      <div className="relative isolate overflow-hidden bg-[#050f89] text-white">
-        <div className="container-x relative grid items-center lg:grid-cols-[45%_55%]">
-          <div className="z-10 pt-8 sm:pt-12 lg:py-12 xl:py-14">
+      <div className="delivery-hero relative isolate overflow-hidden text-white">
+        <div className="container-x">
+          <div className="relative z-10 pb-5 pt-8 sm:py-10 lg:w-[47%] lg:py-14 xl:py-[4.5rem]">
             <h1>
               <span className="kicker flex items-center gap-2 text-sm text-white sm:text-base">
-                <MapPin className="h-4 w-4 shrink-0 text-[#ffce4a]" />
-                ร้านวัสดุก่อสร้างใกล้ฉัน · {site.address.short}
+                <MapPin className="h-[1.125rem] w-[1.125rem] shrink-0 text-[#ffda54]" />
+                <span className="sr-only">ร้านวัสดุก่อสร้างใกล้ฉัน </span>
+                {site.address.short}
               </span>
-              <span className="mt-4 block text-[clamp(2.45rem,11.6vw,4.6rem)] font-bold leading-[1.18] tracking-[-0.035em] lg:text-[clamp(3.5rem,5.55vw,5.1rem)]">
+              <span className="mt-5 block text-[min(13.6vw,5.4rem)] font-bold leading-[1.12] tracking-[-0.035em] lg:mt-7 lg:text-[min(5.8vw,5.25rem)]">
                 <span className="mask-line">
                   <span>วัสดุก่อสร้าง</span>
                 </span>
-                <span className="mask-line text-[#ffda66]">
+                <span className="mask-line text-[#ffda54]">
                   <span style={{ animationDelay: '100ms' }}>ส่งถึงหน้างาน</span>
                 </span>
               </span>
             </h1>
-            <p className="fade-in mt-5 max-w-md text-base leading-relaxed text-white/90 sm:text-lg">
-              ตั้งแต่งานฐานรากถึงหลังคา ส่งรายการหรือรูปสินค้าทาง LINE
-              ให้ร้านเช็กราคาและจัดรถให้เหมาะกับหน้างาน
+            <p className="fade-in mt-4 text-base leading-relaxed text-white/90 sm:text-lg lg:mt-6">
+              ส่งรูปหรือรายการวัสดุทาง LINE
+              <br />
+              เราช่วยเช็กราคาและจัดรถให้เหมาะกับหน้างาน
             </p>
             <div className="fade-in mt-6 flex flex-wrap items-center gap-2.5 sm:mt-8 sm:gap-3">
               <a
                 href={site.line.addUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn btn-line h-[3.25rem] rounded-xl px-4 max-[359px]:px-2 max-[359px]:text-sm sm:h-14 sm:px-6 sm:text-base"
+                className="btn btn-line h-[3.25rem] rounded-lg px-4 max-[359px]:px-2 max-[359px]:text-sm sm:h-14 sm:px-6 sm:text-base"
               >
                 <LineIcon className="h-6 w-6 text-white" />
                 แอดไลน์ ขอราคา
               </a>
               <a
                 href={site.phone.href}
-                className="btn h-[3.25rem] rounded-xl bg-white/10 px-3 max-[359px]:px-2 ring-1 ring-inset ring-white/60 hover:bg-white/20 sm:h-14 sm:px-6"
+                className="btn h-[3.25rem] rounded-lg px-3 ring-1 ring-inset ring-white/60 hover:bg-white/15 max-[359px]:px-2 sm:h-14 sm:px-5"
               >
                 <Phone className="h-4 w-4" />
                 <span className="font-mono text-[0.84rem] max-[359px]:text-xs sm:text-base">
@@ -58,17 +60,9 @@ export function Hero() {
             </a>
           </div>
 
-          <div className="hero-materials relative mx-auto -mt-3 w-full max-w-xs sm:max-w-md lg:mt-0 lg:max-w-none lg:scale-110">
-            <Image
-              src="/images/catalog/materials.webp"
-              alt="ภาพประกอบอิฐมอญ บล็อกคอนกรีต เหล็กเส้น ท่อประปา และหมวกนิรภัย"
-              width={1536}
-              height={1024}
-              priority
-              unoptimized
-              className="h-auto w-full"
-            />
-          </div>
+        </div>
+        <div className="delivery-hero-media relative h-[clamp(19rem,80vw,32rem)] lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[54%]">
+          <HeroSlides />
         </div>
       </div>
 

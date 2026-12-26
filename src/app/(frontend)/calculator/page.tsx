@@ -4,14 +4,13 @@ import { ArrowUpRight } from 'lucide-react'
 
 import { CategoryImage } from '@/components/catalog/CategoryGrid'
 import { site } from '@/content/site'
-import { getServerSideURL } from '@/utilities/getURL'
+import { featureMetadata } from '@/utilities/featureMetadata'
 import { PaintCalculator } from './PaintCalculator'
 
-export const metadata: Metadata = {
+export const metadata: Metadata = featureMetadata('calculator', {
   title: `คำนวณปริมาณสีทาบ้านและสีรองพื้น | ${site.name} ตลิ่งชัน`,
   description: 'ประมาณจำนวนลิตรและขนาดถังสีสำหรับทาผนังและฝ้าเพดาน จากขนาดห้องหรือพื้นที่จริง',
-  alternates: { canonical: `${getServerSideURL()}/calculator` },
-}
+})
 
 export default function CalculatorPage() {
   return (

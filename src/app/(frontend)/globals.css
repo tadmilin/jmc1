@@ -184,23 +184,87 @@ html:has(#mobile-menu[open]) {
 
 /* ─── Motion ─────────────────────────────────────────────────────────────── */
 
-.hero-materials {
-  mask-image: linear-gradient(90deg, transparent, black 12%, black 90%, transparent);
+.delivery-hero {
+  background-color: #071c4c;
+  background-image: linear-gradient(116deg, #08183c 4%, #0b338f 54%, #1357db 90%);
 }
-.hero-materials img {
-  mask-image: linear-gradient(transparent, black 9%, black 91%, transparent);
+.delivery-hero-media {
+  background: #ffda54;
 }
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .hero-materials img {
-      animation: materials-scroll linear both;
-      animation-timeline: view();
-      animation-range: exit 0% exit 100%;
-    }
-    @keyframes materials-scroll {
-      to { transform: translateY(8%) scale(1.06); }
-    }
+@media (min-width: 1024px) {
+  .delivery-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0 40% 0 0;
+    background-image:
+      linear-gradient(90deg, #fff1 1px, transparent 1px),
+      linear-gradient(#fff1 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: linear-gradient(110deg, transparent 40%, black 94%);
   }
+  .delivery-hero-media {
+    clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%);
+  }
+  .delivery-hero-media .hero-slides {
+    clip-path: polygon(calc(12% + 6px) 0, 100% 0, 100% 100%, 6px 100%);
+  }
+}
+@media (max-width: 1023px) {
+  .delivery-hero-media {
+    clip-path: polygon(0 4%, 100% 0, 100% 100%, 0 100%);
+  }
+  .delivery-hero-media .hero-slides {
+    clip-path: polygon(0 calc(4% + 4px), 100% 4px, 100% 100%, 0 100%);
+  }
+}
+.hero-slides {
+  touch-action: pan-y pinch-zoom;
+}
+.hero-slide-shade {
+  background: linear-gradient(to top, rgb(5 15 49 / 94%), rgb(5 15 49 / 56%) 18%, transparent 52%);
+}
+.hero-slide-controls button {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: rgb(15 25 56 / 40%);
+  border: 1px solid rgb(255 255 255 / 55%);
+  transition: background-color 180ms, color 180ms;
+}
+.hero-slide-controls button + button {
+  margin-left: 0.375rem;
+}
+.hero-slide-controls button:is(:hover, :focus-visible) {
+  background-color: white;
+  color: #0f1938;
+}
+.hero-slides button:focus-visible {
+  outline-color: #ffda66;
+}
+.hero-slide-track::before {
+  content: '';
+  display: block;
+  height: 3px;
+  margin-inline: 2px;
+  background: rgb(255 255 255 / 36%);
+  transition: background-color 250ms;
+}
+.hero-slide-track:hover::before {
+  background: white;
+}
+.hero-slide-track[aria-current]::before {
+  background: #ffda66;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-photo-active {
+    animation: hero-crossfade 550ms var(--ease-out);
+  }
+}
+@keyframes hero-crossfade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* Scroll reveal: <Reveal> toggles data-shown once the element enters the viewport. */

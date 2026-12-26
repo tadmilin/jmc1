@@ -2,7 +2,7 @@
  * Promo posters (the shop's Facebook ad creatives, 1:1). Files live in /public/images/promos.
  * The text is baked into the images, so they are always shown whole (never cropped) and the
  * alt text repeats the poster copy. Each tile opens a LINE chat prefilled with `lineText`.
- * Page posts tagged #พร้อมส่ง replace this list when there are any (src/data/facebook.ts).
+ * Page posts tagged #พร้อมส่ง replace the legacy posters. The delivery series stays visible.
  */
 export type Promo = {
   src: string
@@ -10,6 +10,24 @@ export type Promo = {
   title: string
   lineText: string
 }
+
+export const deliveryPosters: Promo[] = [
+  ['mix', 'ปูนสำเร็จรูป', 'ขนถุงปูนจากกระบะลงหน้าร้าน'],
+  ['pile', 'เสาเข็มคอนกรีต', 'ยกเสาเข็มด้วยเครน'],
+  ['steel', 'เหล็กเส้น', 'มัดเหล็กบนแร็ครถกระบะ'],
+  ['drain', 'บ่อพักคอนกรีต', 'ขนบ่อพักและรางระบายน้ำ'],
+  ['block', 'อิฐมวลเบา', 'เรียงอิฐมวลเบาบนรถกระบะ'],
+  ['pipe', 'ท่อคอนกรีต', 'ขนท่อขึ้นรถกระบะ'],
+  ['board', 'แผ่นบอร์ดซีเมนต์', 'บรรทุกแผ่นบอร์ดบนกระบะ'],
+  ['pvc', 'ท่อ PVC', 'ส่งท่อและอิฐบล็อกที่หน้างาน'],
+  ['cement', 'ปูนซีเมนต์', 'จัดส่งปูนเป็นถุงด้วยรถบรรทุก'],
+  ['site', 'วัสดุก่อสร้าง', 'รถกระบะจอดส่งวัสดุที่บ้านลูกค้า'],
+].map(([file, product, scene]) => ({
+  src: `/images/promos/delivery-${file}.webp`,
+  title: `${product} ส่งถึงหน้างาน`,
+  alt: `${product} ส่งถึงหน้างาน · ${scene} · จงมีชัยค้าวัสดุ ทักแชทสั่งซื้อ`,
+  lineText: `สนใจ${product} ขอสอบถามเรื่องสินค้าและการจัดส่งครับ`,
+}))
 
 export const promos: Promo[] = [
   {
