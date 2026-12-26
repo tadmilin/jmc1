@@ -1,4 +1,5 @@
 build
+/public/jmc-home-3d.html
 dist / media
 node_modules
 .DS_Store

@@ -1,0 +1,4 @@
+// Only copy code and styles, never the live DOM or the last recipient's design.
+export function shell(fonts: string, css: string, app: string, worker: string, licenses: string) {
+  return `<!doctype html><html lang="th" data-theme="light" class="${fonts}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ออกแบบบ้าน 3D | JMC</title><style id="jmc-css">${css}</style></head><body><div id="studio"><p style="padding:32px">เปิดไฟล์นี้ใน Chrome หรือ Edge เพื่อใช้งานเครื่องมือออกแบบบ้าน 3D หากเปิดจากแชตให้บันทึกไฟล์ก่อน แล้วเปิดในเบราว์เซอร์</p></div><script type="application/json" id="jmc-data"></script><script type="text/plain" id="jmc-licenses">${licenses}</script><script type="text/plain" id="jmc-worker">${worker}</script><script id="jmc-app">${app}</script></body></html>`
+}

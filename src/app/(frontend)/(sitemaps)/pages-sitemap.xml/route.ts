@@ -14,6 +14,7 @@ const paths = [
   '/quotation',
   '/catalogs',
   '/calculator',
+  '/home-design',
 ]
 
 export async function GET() {

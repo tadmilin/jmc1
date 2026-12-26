@@ -137,6 +137,7 @@ Phase 2 and 3 start only after the owner confirms who edits content and how ofte
 - [x] SEO/AEO pass (2026-10-04): fixed generic `<title>` on every product and category page, broken og:image, `/_next/` blocked in robots, hreflang pointing every page at home, contradictory hours/"ส่งฟรี" in JSON-LD, FAQ schema without visible questions on near-me; one HardwareStore entity; product pages now render their content on the server; BlogPosting on posts; area FAQs; sitemaps without fake lastmod; `/llms.txt`, `/llms-full.txt`. Details in `docs/seo-aeo-2026-10-04.md`.
 - [x] Opening hours confirmed by the owner (2026-10-04): Monday–Saturday 07:00–17:00, closed Sunday. `site.ts` `hours` drives the header, footer, open/closed pill, FAQ answers, meta descriptions, `llms.txt` and JSON-LD; Google Business Profile must match.
 - [x] Material catalogue (2026-10-04): `src/content/catalog/`, `/catalog`, 14 group pages, ~300 item pages. See "Material catalogue".
+- [x] 2026-12-26 — Added the Thai Three.js designer at `/home-design`, with a separate editor layout, measured plans, room and furniture editing, photo tools, sun and roof PV estimates. See [scope, tests and limits](home-design-handoff.md).
 - [ ] Phase 2: export script + JSON adapters
 - [ ] Phase 3: remove Payload
 

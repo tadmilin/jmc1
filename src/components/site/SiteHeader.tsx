@@ -62,7 +62,7 @@ export function SiteHeader() {
               key={item.href}
               href={item.href}
               className={cn(
-                'rounded-full px-4 py-2 text-[0.92rem] font-medium text-stone-600 transition-colors hover:bg-concrete hover:text-ink',
+                'rounded-full px-2 py-2 text-sm xl:px-4 xl:text-[0.92rem] font-medium text-stone-600 transition-colors hover:bg-concrete hover:text-ink',
                 isActive(item.href) && 'bg-concrete text-ink',
               )}
             >

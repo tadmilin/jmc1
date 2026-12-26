@@ -8,6 +8,7 @@
   "scripts": {
     "prebuild": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "build": "cross-env NODE_OPTIONS=--max-old-space-size=4096 next build",
+    "postbuild": "tsx scripts/package-home-design.ts",
     "build:local": "cross-env NODE_OPTIONS=--max-old-space-size=4096 next build",
     "build:analyze": "cross-env ANALYZE=true next build",
     "analyze:deps": "npx depcheck",
@@ -73,6 +74,7 @@
     "mongodb": "5.9.2",
     "next": "15.3.8",
     "node-fetch": "3.3.2",
+    "onnxruntime-web": "1.31.1",
     "payload": "^3.41.0",
     "prism-react-renderer": "2.4.1",
     "react": "19.0.0",
@@ -85,6 +87,7 @@
     "swiper": "^11.1.15",
     "tailwind-merge": "^2.5.4",
     "tailwindcss-animate": "^1.0.7",
+    "three": "0.188.0",
     "zod": "3.25.56"
   },
   "devDependencies": {
@@ -96,9 +99,11 @@
     "@types/node": "20.10.4",
     "@types/react": "19.0.0",
     "@types/react-dom": "19.0.0",
+    "@types/three": "0.188.0",
     "autoprefixer": "10.4.21",
     "cheerio": "^1.2.0",
     "depcheck": "1.4.7",
+    "esbuild": "0.27.7",
     "eslint": "8.57.1",
     "eslint-config-next": "15.3.3",
     "eslint-plugin-react-hooks": "^5.2.0",

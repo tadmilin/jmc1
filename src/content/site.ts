@@ -77,6 +77,7 @@ export const mainNav = [
   { label: 'สินค้า', href: '/catalog' },
   { label: 'พื้นที่จัดส่ง', href: '/#service-area' },
   { label: 'คำนวณสี', href: '/calculator' },
+  { label: 'ออกแบบบ้าน 3D', href: '/home-design' },
   { label: 'บทความ', href: '/posts' },
   { label: 'ติดต่อ', href: '/contact' },
 ] as const
