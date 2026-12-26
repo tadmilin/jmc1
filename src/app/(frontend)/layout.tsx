@@ -9,6 +9,7 @@ export const revalidate = 3600
 
 import { AdminBar } from '@/components/AdminBar'
 import { ContactDock } from '@/components/site/ContactDock'
+import { QuoteList } from '@/components/catalog/QuoteList'
 import { SiteFooter } from '@/components/site/SiteFooter'
 import { SiteHeader } from '@/components/site/SiteHeader'
 import StructuredData from '@/components/SEO/StructuredData'
@@ -102,7 +103,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             }}
           />
           <SiteHeader />
-          {children}
+          <QuoteList>{children}</QuoteList>
           <SiteFooter />
           <ContactDock />
         </Providers>

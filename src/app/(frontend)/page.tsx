@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import React from 'react'
 
+import { CategoryGrid } from '@/components/catalog/CategoryGrid'
 import { BrandWall } from '@/components/home/BrandWall'
 import { CategoryBento } from '@/components/home/CategoryBento'
 import { ContactSection } from '@/components/home/ContactSection'
@@ -36,6 +37,7 @@ export default async function HomePage() {
   return (
     <main id="main">
       <Hero />
+      <CategoryGrid home />
       <DeliveryGallery items={deliveries} />
       <PromoBanner items={promos} />
       <BrandWall />

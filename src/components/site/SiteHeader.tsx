@@ -2,155 +2,221 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import React, { useEffect, useState } from 'react'
-import { ArrowUpRight, Menu, Phone, X } from 'lucide-react'
+import React, { useEffect, useRef } from 'react'
+import { ArrowUpRight, LayoutGrid, Menu, Phone, Search, X } from 'lucide-react'
 
 import { mainNav, site } from '@/content/site'
 import { cn } from '@/utilities/ui'
 import { BrandMark, LineIcon } from './icons'
+import { OpenStatus } from './OpenStatus'
+
+const [products, ...links] = mainNav
+const departments = [
+  { label: 'อุปกรณ์ก่อสร้าง', href: '/catalog/construction-equipment' },
+  { label: 'เคมีภัณฑ์ก่อสร้าง', href: '/catalog/construction-chemicals' },
+]
 
 export function SiteHeader() {
   const pathname = usePathname()
-  const [open, setOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
+  const menu = useRef<HTMLDialogElement>(null)
+  const onCatalog = pathname === products.href
+
+  function closeMenu() {
+    const panel = menu.current
+    if (panel?.close) panel.close()
+    else panel?.removeAttribute('open')
+  }
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
+    const onResize = () => {
+      if (window.innerWidth >= 1024) closeMenu()
+    }
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
   }, [])
 
-  useEffect(() => setOpen(false), [pathname])
-
-  useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : ''
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false)
-    window.addEventListener('keydown', onKey)
-    return () => {
-      document.body.style.overflow = ''
-      window.removeEventListener('keydown', onKey)
-    }
-  }, [open])
-
-  const isActive = (href: string) => !href.includes('#') && href !== '/' && pathname?.startsWith(href)
+  const navigation = (
+    <nav
+      aria-label="เมนูหลัก"
+      className="hidden shrink-0 items-center gap-3 whitespace-nowrap text-sm font-medium lg:flex xl:gap-6 xl:text-[0.93rem]"
+    >
+      <Link
+        href={products.href}
+        className="flex items-center gap-2 py-3 font-semibold text-signal hover:underline"
+      >
+        <LayoutGrid className="h-[18px] w-[18px]" />
+        สินค้าทั้งหมด
+      </Link>
+      {[...(onCatalog ? [] : departments), ...links].map((item) => (
+        <Link
+          key={item.href}
+          href={item.href}
+          aria-current={pathname === item.href ? 'page' : undefined}
+          className="py-3 transition-colors hover:text-signal aria-[current=page]:text-signal"
+        >
+          {item.label}
+        </Link>
+      ))}
+    </nav>
+  )
 
   return (
-    <header
-      className={cn(
-        'sticky top-0 z-50 w-full transition-[background-color,box-shadow,backdrop-filter] duration-300',
-        scrolled || open
-          ? 'bg-paper/85 shadow-[0_1px_0_0_#D1DBEB] backdrop-blur-xl backdrop-saturate-150'
-          : 'bg-paper',
-      )}
-    >
-      <div className="container-x flex h-[var(--header-h)] items-center justify-between gap-6">
-        <Link href="/" className="group flex items-center gap-3" aria-label={`${site.name} หน้าแรก`}>
-          <BrandMark className="h-10 w-10 transition-transform duration-500 group-hover:-rotate-6" />
-          <span className="flex flex-col leading-none">
-            <span className="text-[1.05rem] font-bold tracking-tight text-ink">{site.name}</span>
-            <span className="mt-1 text-[0.72rem] text-stone-500">
-              {site.tagline}
-              <span className="hidden sm:inline"> · ชักพระ 6</span>
+    <>
+      <header className="sticky top-0 z-50 border-b border-hairline bg-white">
+        <div className="container-x flex h-[var(--header-h)] items-center justify-between gap-2 lg:gap-6">
+          <Link
+            href="/"
+            className="flex min-w-0 items-center gap-2.5"
+            aria-label={`${site.name} หน้าแรก`}
+          >
+            <BrandMark className="h-10 w-10 shrink-0 max-[309px]:hidden max-[349px]:h-8 max-[349px]:w-8 lg:h-11 lg:w-11" />
+            <span className="flex min-w-0 flex-col leading-tight text-ink">
+              <span className="truncate text-[1.05rem] font-bold tracking-tight max-[349px]:text-sm sm:text-xl">
+                {site.name}
+              </span>
+              <span className="mt-0.5 truncate text-xs text-stone-600 max-[349px]:hidden">
+                {site.tagline}
+              </span>
             </span>
-          </span>
-        </Link>
+          </Link>
 
-        <nav aria-label="เมนูหลัก" className="hidden items-center gap-1 lg:flex">
-          {mainNav.map((item) => (
+          {onCatalog ? (
+            navigation
+          ) : (
+            <form
+              action={products.href}
+              role="search"
+              className="hidden max-w-2xl flex-1 rounded-xl border border-hairline bg-paper p-1 focus-within:ring-2 focus-within:ring-signal lg:flex"
+            >
+              <input
+                type="search"
+                name="q"
+                aria-label="ค้นหาสินค้า"
+                placeholder="ค้นหาสินค้า เช่น ปูน 50 กก. เครื่องจี้ปูน กันซึม"
+                className="min-w-0 flex-1 bg-transparent px-4 text-ink placeholder:text-stone-500 focus:outline-none"
+              />
+              <button
+                type="submit"
+                aria-label="ค้นหา"
+                className="grid h-10 w-14 place-items-center rounded-lg bg-signal text-white hover:bg-ink"
+              >
+                <Search className="h-5 w-5" />
+              </button>
+            </form>
+          )}
+
+          <div className="flex shrink-0 items-center gap-1 sm:gap-3">
             <Link
-              key={item.href}
-              href={item.href}
+              href="/catalog#catalog-search"
+              aria-label="ค้นหาสินค้า"
+              className="grid h-10 w-10 place-items-center rounded-lg hover:bg-concrete lg:hidden"
+            >
+              <Search className="h-5 w-5" />
+            </Link>
+            <a
+              href={site.phone.href}
               className={cn(
-                'rounded-full px-2 py-2 text-sm xl:px-4 xl:text-[0.92rem] font-medium text-stone-600 transition-colors hover:bg-concrete hover:text-ink',
-                isActive(item.href) && 'bg-concrete text-ink',
+                'hidden items-center gap-2 font-mono text-sm text-ink hover:text-signal md:flex',
+                onCatalog && 'lg:hidden xl:flex',
               )}
             >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+              <Phone className="h-[18px] w-[18px]" />
+              {site.phone.display}
+            </a>
+            <a
+              href={site.line.addUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-line h-10 gap-1.5 rounded-lg px-3 text-sm sm:h-11 sm:px-5"
+            >
+              <LineIcon className="h-5 w-5 text-white" />
+              <span className="max-[399px]:sr-only">แอดไลน์</span>
+            </a>
+            <button
+              type="button"
+              onClick={() => {
+                const panel = menu.current
+                if (panel?.showModal) panel.showModal()
+                else panel?.setAttribute('open', '')
+              }}
+              className="grid h-10 w-10 place-items-center rounded-lg text-ink hover:bg-concrete lg:hidden"
+              aria-label="เปิดเมนู"
+              aria-haspopup="dialog"
+              aria-controls="mobile-menu"
+            >
+              <Menu className="h-6 w-6" />
+            </button>
+          </div>
+        </div>
+      </header>
+      {!onCatalog && (
+        <div className="hidden border-b border-hairline bg-white lg:block">
+          <div className="container-x flex items-center justify-between">
+            {navigation}
+            <OpenStatus tone="light" className="shrink-0 bg-transparent px-0 ring-0" />
+          </div>
+        </div>
+      )}
 
-        <div className="flex items-center gap-2">
-          <a
-            href={site.phone.href}
-            className="hidden items-center gap-2 rounded-full px-3 py-2 font-mono text-[0.85rem] text-ink transition-colors hover:bg-concrete md:inline-flex"
-          >
-            <Phone className="h-4 w-4" strokeWidth={2} />
-            {site.phone.display}
-          </a>
-          <a
-            href={site.line.addUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-line h-10 px-4 text-[0.88rem]"
-          >
-            <LineIcon className="h-5 w-5 text-white" />
-            <span>แอดไลน์</span>
-          </a>
+      <dialog
+        ref={menu}
+        id="mobile-menu"
+        aria-label="เมนูร้าน"
+        className="fixed inset-0 z-50 m-0 ml-auto h-full max-h-none w-full max-w-md overflow-y-auto supports-[height:100dvh]:h-dvh bg-paper text-ink backdrop:bg-ink/60"
+      >
+        <div className="flex items-center justify-between border-b border-hairline bg-white px-5 py-3">
+          <span className="text-lg font-bold">{site.name}</span>
           <button
             type="button"
-            onClick={() => setOpen((v) => !v)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink ring-1 ring-inset ring-hairline transition-colors hover:bg-concrete lg:hidden"
-            aria-label={open ? 'ปิดเมนู' : 'เปิดเมนู'}
-            aria-expanded={open}
-            aria-controls="mobile-menu"
+            onClick={closeMenu}
+            className="grid h-11 w-11 place-items-center rounded-lg bg-concrete"
+            aria-label="ปิดเมนู"
           >
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            <X className="h-5 w-5" />
           </button>
         </div>
-      </div>
-
-      {/* Mobile menu sheet */}
-      <div
-        id="mobile-menu"
-        className={cn(
-          'fixed inset-x-0 bottom-0 top-[var(--header-h)] z-40 bg-paper transition-[opacity,visibility] duration-300 lg:hidden',
-          open ? 'visible opacity-100' : 'invisible opacity-0',
-        )}
-      >
-        <div className="container-x flex h-full flex-col overflow-y-auto pb-28 pt-4">
+        <div className="px-5 pb-10">
           <nav aria-label="เมนูมือถือ" className="flex flex-col">
-            {mainNav.map((item, i) => (
+            {[
+              { label: 'สินค้าทั้งหมด', href: products.href },
+              ...departments,
+              ...links,
+              { label: 'สินค้าพร้อมรูป', href: '/categories' },
+            ].map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                onClick={() => setOpen(false)}
+                onClick={closeMenu}
                 className={cn(
-                  'flex items-center justify-between border-b border-hairline py-5 text-[1.6rem] font-semibold tracking-tight text-ink transition-[opacity,transform] duration-500',
-                  open ? 'translate-y-0 opacity-100' : 'translate-y-3 opacity-0',
+                  'flex items-center justify-between border-b border-hairline py-3.5 text-lg font-semibold',
+                  pathname === item.href && 'text-signal',
                 )}
-                style={{ transitionDelay: open ? `${80 + i * 50}ms` : '0ms' }}
               >
                 {item.label}
-                <ArrowUpRight className="h-5 w-5 text-stone-400" />
+                <ArrowUpRight className="h-5 w-5 text-stone-500" />
               </Link>
             ))}
-            <Link
-              href="/categories"
-              onClick={() => setOpen(false)}
-              className="flex items-center justify-between border-b border-hairline py-5 text-[1.6rem] font-semibold tracking-tight text-ink"
-            >
-              หมวดหมู่สินค้า
-              <ArrowUpRight className="h-5 w-5 text-stone-400" />
-            </Link>
           </nav>
-
-          <div className="mt-8 grid gap-3">
-            <a href={site.line.addUrl} target="_blank" rel="noopener noreferrer" className="btn btn-line btn-lg w-full">
+          <div className="mt-6 grid gap-3">
+            <a
+              href={site.line.addUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-line"
+            >
               <LineIcon className="h-6 w-6 text-white" />
               แอดไลน์ {site.line.id}
             </a>
-            <a href={site.phone.href} className="btn btn-ghost btn-lg w-full font-mono">
+            <a href={site.phone.href} className="btn btn-ghost font-mono">
               <Phone className="h-5 w-5" />
               {site.phone.display}
             </a>
           </div>
-          <p className="mt-6 text-sm text-stone-500">
+          <p className="mt-5 text-sm text-stone-600">
             {site.hours.label} · {site.address.short}
           </p>
         </div>
-      </div>
-    </header>
+      </dialog>
+    </>
   )
 }

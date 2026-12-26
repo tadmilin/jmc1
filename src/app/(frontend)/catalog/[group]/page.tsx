@@ -41,10 +41,10 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
 
   const url = `${getServerSideURL()}${catalogPath(group)}`
   const names = group.subgroups.flatMap((s) => s.items.map((i) => i.name))
-  const title = `${group.name} ส่งถึงหน้างาน ตลิ่งชัน | ${site.name}`
+  const title = `${group.name} ตลิ่งชัน | ${site.name}`
   const description = truncateText(
-    `${group.name} ${names.length} รายการ เช่น ${names.slice(0, 4).join(' ')} จาก${site.name} ${site.address.short} ส่งถึงหน้างาน เช็คราคาทาง LINE ${site.line.id} โทร ${site.phone.display}`,
-    230,
+    `${group.name} ${names.length} รายการที่${site.address.short} ${group.intro} ติดต่อ LINE ${site.line.id}`,
+    180,
   )
   return {
     title,
@@ -133,7 +133,7 @@ export default async function CatalogGroupPage({ params }: Args) {
               <span className="mask-line kicker text-stone-400">
                 <span>ร้านวัสดุก่อสร้างตลิ่งชัน · {count} รายการ</span>
               </span>
-              <span className="mt-4 block text-[clamp(2.2rem,5vw,4.2rem)] font-semibold leading-[1.08] tracking-[-0.04em] [text-wrap:balance]">
+              <span className="mt-4 block text-[clamp(2.2rem,5vw,4.2rem)] font-semibold leading-[1.2] tracking-[-0.025em] [text-wrap:balance]">
                 <span className="mask-line">
                   <span style={{ ['--d' as string]: '100ms' }}>{group.name}</span>
                 </span>
@@ -152,6 +152,14 @@ export default async function CatalogGroupPage({ params }: Args) {
               className="fade-in mt-9"
               label="ถามราคาทาง LINE"
             />
+            {group.slug === 'paint-chemicals' && (
+              <Link
+                className="mt-4 inline-flex py-2 font-semibold underline underline-offset-4"
+                href="/color-match"
+              >
+                เทียบสี TOA จากรูปหรือฉลาก →
+              </Link>
+            )}
           </div>
 
           <div className="fade-in lg:col-span-5" style={{ ['--d' as string]: '200ms' }}>
@@ -176,7 +184,7 @@ export default async function CatalogGroupPage({ params }: Args) {
                   title={group.name}
                   chips={group.subgroups.map((s) => s.name)}
                   code={`${count} items`}
-                  note={`ส่งด้วย${group.delivery}`}
+                  note="ส่งรูป รุ่น และจำนวนให้ร้านเช็กสต็อกก่อนสั่ง"
                 />
               </div>
             )}
@@ -194,18 +202,13 @@ export default async function CatalogGroupPage({ params }: Args) {
                 className="rounded-full bg-white px-4 py-2 text-[0.92rem] font-medium ring-1 ring-inset ring-hairline transition-colors hover:ring-ink"
               >
                 {s.name}
-                <span className="ml-1.5 text-stone-400">{s.items.length}</span>
+                <span className="ml-1.5 text-stone-600">{s.items.length}</span>
               </a>
             ))}
           </nav>
 
           {group.subgroups.map((s) => (
-            <section
-              key={s.slug}
-              id={s.slug}
-              aria-labelledby={`${s.slug}-title`}
-              className="scroll-mt-24 pt-14"
-            >
+            <section key={s.slug} id={s.slug} aria-labelledby={`${s.slug}-title`} className="pt-10">
               <Reveal className="grid gap-6 lg:grid-cols-12 lg:items-end">
                 <div className="lg:col-span-7">
                   <h2
@@ -220,7 +223,7 @@ export default async function CatalogGroupPage({ params }: Args) {
                 </div>
                 {s.brands && s.brands.length > 0 && (
                   <div className="lg:col-span-5 lg:justify-self-end">
-                    <p className="text-sm font-medium text-stone-500">ยี่ห้อที่สั่งได้</p>
+                    <p className="text-sm font-medium text-stone-500">ยี่ห้อที่สอบถามได้</p>
                     <BrandChips names={s.brands} className="mt-2" />
                   </div>
                 )}

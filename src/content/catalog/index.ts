@@ -15,6 +15,8 @@ import { bathroom } from './bathroom'
 import { bricks } from './bricks'
 import { ceilingWall } from './ceiling-wall'
 import { cement } from './cement'
+import { chemicals } from './construction-chemicals'
+import { equipment } from './construction-equipment'
 import { doorsWindows } from './doors-windows'
 import { electrical } from './electrical'
 import { paintChemicals } from './paint-chemicals'
@@ -45,6 +47,8 @@ export const catalog: CatalogGroup[] = [
   bathroom,
   electrical,
   tools,
+  equipment,
+  chemicals,
 ]
 
 export type CatalogEntry = { group: CatalogGroup; subgroup: CatalogSubgroup; item: CatalogItem }
@@ -71,6 +75,34 @@ export function getCatalogEntry(groupSlug: string, itemSlug: string): CatalogEnt
 export const catalogPath = (group: CatalogGroup, item?: CatalogItem) =>
   item ? `/catalog/${group.slug}/${item.slug}` : `/catalog/${group.slug}`
 
+export function makeSearchRows(entries: CatalogEntry[]) {
+  return entries.flatMap(({ group, subgroup, item }) => [
+    {
+      name: item.name,
+      spec: item.spec,
+      group: group.name,
+      href: catalogPath(group, item),
+      terms: [
+        item.name,
+        ...(item.aka ?? []),
+        item.spec,
+        subgroup.name,
+        group.name,
+        ...(item.brands ?? subgroup.brands ?? []),
+      ].join(' '),
+    },
+    ...(item.models ?? []).map(({ sku, size }) => ({
+      name: `${item.name} · ${size}`,
+      spec: sku,
+      group: group.name,
+      href: `${catalogPath(group, item)}#${sku}`,
+      terms: [item.name, ...(item.aka ?? []), size, sku].join(' '),
+    })),
+  ])
+}
+
+export type SearchRow = ReturnType<typeof makeSearchRows>[number]
+
 export function catalogItemCount(group?: CatalogGroup): number {
   const groups = group ? [group] : catalog
   return groups.reduce((n, g) => n + g.subgroups.reduce((m, s) => m + s.items.length, 0), 0)
@@ -96,21 +128,22 @@ const priceAnswer = (name: string) =>
   `ราคา${name}ขึ้นกับยี่ห้อ ขนาด และจำนวนที่สั่ง และเปลี่ยนตามราคาตลาด ส่งชื่อสินค้า จำนวน และที่อยู่หน้างานทาง LINE ${site.line.id} หรือโทร ${site.phone.display} ร้านแจ้งราคาวันนี้และเงื่อนไขการส่งให้`
 
 /** Questions shown (and emitted as FAQPage) on an item page: the item's own Q&A first, then shop facts. */
-export function itemFaq({ group, subgroup, item }: CatalogEntry): { q: string; a: string }[] {
+export function itemFaq({ subgroup, item }: CatalogEntry): { q: string; a: string }[] {
   const list = [...(item.faq ?? [])]
   list.push({ q: `${item.name} ราคาเท่าไหร่`, a: priceAnswer(item.name) })
   list.push({
     q: `ซื้อ${item.name}แถวตลิ่งชันได้ที่ไหน`,
-    a: `สั่ง${item.name}ได้ที่${site.name} ${fullAddress} ${site.hours.label} ร้านส่งถึงหน้างานรอบตลิ่งชัน เช่น ปิ่นเกล้า จรัญสนิทวงศ์ บางขุนนนท์ บรมราชชนนี สวนผัก และบางพลัด`,
+    a: `สอบถาม${item.name}ได้ที่${site.name} ${fullAddress} ${site.hours.label} ร้านส่งถึงหน้างานรอบตลิ่งชัน เช่น ปิ่นเกล้า จรัญสนิทวงศ์ บางขุนนนท์ บรมราชชนนี สวนผัก และบางพลัด`,
   })
   list.push({
     q: `ส่ง${item.name}ถึงหน้างานได้ไหม`,
-    a: `ได้ ร้านส่งด้วย${group.delivery} รอบตลิ่งชันในรัศมีกว่า ${site.facts.deliveryRadiusKm} กม. แจ้งที่อยู่และรูปทางเข้าหน้างานทาง LINE ${site.line.id} เพื่อให้ร้านจัดรถให้เหมาะกับของ`,
+    a: `ร้านส่งรอบตลิ่งชันได้ไกลกว่า ${site.facts.deliveryRadiusKm} กม. ส่งจำนวนและพิกัดทาง LINE ${site.line.id} เพื่อเช็กสต็อกและเงื่อนไขจัดส่งตามหน้างาน`,
   })
-  if (subgroup.brands?.length) {
+  const brands = item.brands ?? subgroup.brands
+  if (brands?.length) {
     list.push({
       q: `${item.name}มียี่ห้ออะไรบ้าง`,
-      a: `สั่งได้หลายยี่ห้อ เช่น ${subgroup.brands.join(' ')} รุ่นและสต็อกเปลี่ยนตามช่วงเวลา ทักไลน์ ${site.line.id} เพื่อเช็คยี่ห้อและขนาดที่ต้องการ`,
+      a: `ยี่ห้อที่สอบถามได้ในกลุ่มนี้ ได้แก่ ${brands.join(' ')} ส่งรูปฉลาก รุ่น และขนาดทาง LINE ${site.line.id} ให้ร้านยืนยันสินค้าก่อนสั่ง`,
     })
   }
   return list
@@ -118,11 +151,11 @@ export function itemFaq({ group, subgroup, item }: CatalogEntry): { q: string; a
 
 /** Questions shown (and emitted as FAQPage) on a group page. */
 export function groupFaq(group: CatalogGroup): { q: string; a: string }[] {
-  const names = group.subgroups.flatMap((s) => s.items.map((i) => i.name))
+  const count = catalogItemCount(group)
   return [
     {
       q: `ร้านมี${group.short}อะไรบ้าง`,
-      a: `${site.name}มี${group.name} ${names.length} รายการ เช่น ${names.slice(0, 6).join(' ')} ดูรายละเอียดแต่ละรายการได้ในหน้านี้ หรือส่งชื่อสินค้าที่ต้องการทาง LINE ${site.line.id}`,
+      a: `${site.name}รวม${group.name}ไว้ ${count} รายการ ทั้ง${group.subgroups.map((s) => s.name).join(' · ')} ดูรายละเอียดแต่ละรายการได้ในหน้านี้ หรือส่งชื่อสินค้าที่ต้องการทาง LINE ${site.line.id}`,
     },
     { q: `${group.short}ราคาเท่าไหร่`, a: priceAnswer(group.short) },
     {

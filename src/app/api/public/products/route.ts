@@ -61,6 +61,13 @@ export async function GET(request: NextRequest) {
       }
     }
 
+    const query = searchParams.get('q')?.trim()
+    if (query) {
+      where.or = ['title', 'sku', 'variants.variantName', 'variants.variantSku'].map((field) => ({
+        [field]: { contains: query },
+      }))
+    }
+
     // Restrict to active products only
     where.status = { equals: 'active' }
 
@@ -81,6 +88,7 @@ export async function GET(request: NextRequest) {
       id: product.id,
       title: product.title,
       slug: product.slug,
+      sku: product.sku,
       price: product.price,
       salePrice: product.salePrice,
       variants: product.variants,

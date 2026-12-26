@@ -27,6 +27,10 @@ const materials = [
   { label: 'ท่อ PVC · อุปกรณ์ประปา', href: '/catalog/plumbing' },
   { label: 'สายไฟ · อุปกรณ์ไฟฟ้า', href: '/catalog/electrical' },
   { label: 'สีทาบ้าน TOA · ผสมสีตามสั่ง', href: '/catalog/paint-chemicals' },
+  { label: 'เครื่องมือและอุปกรณ์ก่อสร้าง', href: '/catalog/construction-equipment' },
+  { label: 'เคมีภัณฑ์ · กันซึม · ซ่อมผิว', href: '/catalog/construction-chemicals' },
+  { label: 'กระเบื้องมุงหลังคา', href: '/catalog/roofing' },
+  { label: 'กระเบื้องปูพื้น', href: '/catalog/tiles' },
   { label: 'แผ่นบอร์ด · ยิปซัม · ไม้อัด', href: '/catalog/ceiling-wall' },
 ]
 

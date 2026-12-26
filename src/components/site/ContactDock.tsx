@@ -41,7 +41,7 @@ export function ContactDock() {
             href={site.line.addUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-line font-semibold text-white shadow-[0_8px_20px_-8px_rgba(6,199,85,0.7)] active:scale-[0.97]"
+            className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-line font-semibold text-ink shadow-[0_8px_20px_-8px_rgba(6,199,85,0.7)] active:scale-[0.97]"
           >
             <LineIcon className="h-6 w-6 text-white" />
             <span className="text-[0.95rem]">แอดไลน์</span>
@@ -64,7 +64,13 @@ export function ContactDock() {
         )}
       >
         <div className="pointer-events-none absolute bottom-full right-0 mb-3 w-60 translate-y-2 rounded-3xl border border-hairline bg-white p-4 opacity-0 shadow-[0_24px_60px_-20px_rgba(15,25,56,0.35)] transition-all duration-300 group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100">
-          <Image src={site.line.qrSrc} alt={`QR แอดไลน์ ${site.line.id}`} width={200} height={200} className="h-auto w-full" />
+          <Image
+            src={site.line.qrSrc}
+            alt={`QR แอดไลน์ ${site.line.id}`}
+            width={200}
+            height={200}
+            className="h-auto w-full"
+          />
           <p className="mt-3 text-center text-sm text-stone-600">
             สแกนแอดไลน์ <span className="font-mono text-ink">{site.line.id}</span>
           </p>

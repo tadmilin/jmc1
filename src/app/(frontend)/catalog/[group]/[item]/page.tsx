@@ -8,6 +8,7 @@ import { ArrowUpRight, Check, Lightbulb, MapPin, MessageCircle, Truck } from 'lu
 import { BrandChips } from '@/components/catalog/BrandChips'
 import { ItemCard } from '@/components/catalog/ItemCard'
 import { QuoteActions } from '@/components/catalog/QuoteActions'
+import { AddToQuote } from '@/components/catalog/QuoteList'
 import { SpecPlate } from '@/components/catalog/SpecPlate'
 import { Faq } from '@/components/home/Faq'
 import { FinalCta } from '@/components/home/FinalCta'
@@ -42,18 +43,26 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
   const { group: groupSlug, item: itemSlug } = await params
   const entry = getCatalogEntry(groupSlug, itemSlug)
   if (!entry) return {}
-  const { group, item } = entry
+  const { group, subgroup, item } = entry
 
   const url = `${getServerSideURL()}${catalogPath(group, item)}`
-  const title = `${item.name} เช็คราคา ส่งถึงหน้างาน ตลิ่งชัน | ${site.name}`
+  const title = `${item.name} เช็กราคา ตลิ่งชัน | ${site.name}`
+  const brands = item.brands ?? subgroup.brands
   const description = truncateText(
-    `${item.desc}${item.spec ? ` ขนาด ${item.spec}` : ''} สั่งที่${site.name} ${site.address.short} ส่งถึงหน้างาน แอดไลน์ ${site.line.id} โทร ${site.phone.display}`,
-    260,
+    `${item.desc}${brands?.length ? ` สอบถาม ${brands.join(', ')}` : ''}${item.spec ? ` · ${item.spec}` : ''} ที่${site.name} ${site.address.short} LINE ${site.line.id} โทร ${site.phone.display}`,
+    185,
   )
   return {
     title,
     description,
-    keywords: [item.name, ...(item.aka ?? []), group.name, 'ตลิ่งชัน', site.name].join(', '),
+    keywords: [
+      item.name,
+      ...(item.aka ?? []),
+      ...(brands ?? []),
+      group.name,
+      'ตลิ่งชัน',
+      site.name,
+    ].join(', '),
     alternates: { canonical: url },
     openGraph: {
       title,
@@ -74,6 +83,7 @@ export default async function CatalogItemPage({ params }: Args) {
 
   const baseUrl = getServerSideURL()
   const url = `${baseUrl}${catalogPath(group, item)}`
+  const brands = item.brands ?? subgroup.brands
   const specs = item.spec ? item.spec.split(' · ') : []
   const tips = [...(subgroup.tips ?? []), ...(item.tips ?? [])]
   const related = relatedEntries(entry, 6)
@@ -144,7 +154,7 @@ export default async function CatalogItemPage({ params }: Args) {
               <span className="mask-line kicker text-stone-400">
                 <span>{subgroup.name} · ร้านวัสดุก่อสร้างตลิ่งชัน</span>
               </span>
-              <span className="mt-4 block text-[clamp(2.1rem,5vw,4rem)] font-semibold leading-[1.1] tracking-[-0.035em] [text-wrap:balance]">
+              <span className="mt-4 block text-[clamp(2.1rem,5vw,4rem)] font-semibold leading-[1.2] tracking-[-0.025em] [overflow-wrap:anywhere] [text-wrap:balance]">
                 <span className="mask-line">
                   <span style={{ ['--d' as string]: '100ms' }}>{item.name}</span>
                 </span>
@@ -174,7 +184,26 @@ export default async function CatalogItemPage({ params }: Args) {
               </ul>
             )}
 
-            <QuoteActions message={message} className="fade-in mt-9" />
+            {brands?.length ? (
+              <p className="mt-5 text-sm leading-6 text-stone-300">
+                ยี่ห้อที่สอบถามได้ · {brands.join(' · ')}
+              </p>
+            ) : null}
+            <QuoteActions message={message} className="fade-in mt-6" />
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <AddToQuote id={catalogPath(group, item)} name={item.name} />
+              <span className="text-sm text-stone-300">
+                รวมหลายรายการ ส่งให้ร้านตีราคาครั้งเดียว
+              </span>
+            </div>
+            {group.slug === 'paint-chemicals' && subgroup.slug === 'house-paint' && (
+              <Link
+                className="mt-4 inline-flex py-2 font-semibold underline underline-offset-4"
+                href="/color-match"
+              >
+                เทียบสี TOA จากรูปหรือฉลาก →
+              </Link>
+            )}
 
             <div
               className="fade-in mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 text-[0.92rem] text-stone-400"
@@ -208,8 +237,33 @@ export default async function CatalogItemPage({ params }: Args) {
         </div>
       </section>
 
+      {item.models?.length ? (
+        <section className="container-x pt-10" aria-labelledby="size-list">
+          <h2 id="size-list" className="mb-4 text-2xl font-semibold">
+            เลือกขนาดเพื่อขอราคา
+          </h2>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {item.models.map(({ sku, size }) => (
+              <li
+                key={sku}
+                id={sku}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-hairline bg-white p-4 target:border-signal target:ring-2 target:ring-signal"
+              >
+                <div className="min-w-0 flex-1 basis-40">
+                  <p className="font-mono text-xs text-stone-600">{sku}</p>
+                  <p className="mt-1 font-medium">{size}</p>
+                </div>
+                <AddToQuote
+                  id={`${catalogPath(group, item)}#${sku}`}
+                  name={`${item.name} · ${size} · ${sku}`}
+                />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <section aria-labelledby="detail-title" className="bg-paper py-20 sm:py-24">
-        <div className="container-x grid gap-12 lg:grid-cols-12">
+        <div className="container-x grid gap-9 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <Reveal>
               <p className="eyebrow text-signal">Details</p>
@@ -274,15 +328,15 @@ export default async function CatalogItemPage({ params }: Args) {
             )}
           </div>
 
-          <aside className="lg:col-span-5">
+          <aside className="min-w-0 lg:col-span-5">
             <Reveal className="rounded-3xl border border-hairline bg-white p-6 shadow-[0_24px_60px_-40px_rgba(15,25,56,0.45)] sm:p-8 lg:sticky lg:top-24">
               <p className="eyebrow text-stone-500">Spec sheet</p>
-              <dl className="mt-4 divide-y divide-hairline text-[0.95rem]">
-                <div className="grid grid-cols-[7rem_1fr] gap-4 py-3.5">
+              <dl className="mt-4 divide-y divide-hairline text-[0.95rem] [overflow-wrap:anywhere] [&_dd]:min-w-0">
+                <div className="grid grid-cols-[5rem_minmax(0,1fr)] gap-3 sm:grid-cols-[7rem_minmax(0,1fr)] py-3.5">
                   <dt className="text-stone-500">สินค้า</dt>
                   <dd className="font-medium">{item.name}</dd>
                 </div>
-                <div className="grid grid-cols-[7rem_1fr] gap-4 py-3.5">
+                <div className="grid grid-cols-[5rem_minmax(0,1fr)] gap-3 sm:grid-cols-[7rem_minmax(0,1fr)] py-3.5">
                   <dt className="text-stone-500">หมวด</dt>
                   <dd>
                     <Link
@@ -294,28 +348,28 @@ export default async function CatalogItemPage({ params }: Args) {
                   </dd>
                 </div>
                 {item.spec && (
-                  <div className="grid grid-cols-[7rem_1fr] gap-4 py-3.5">
-                    <dt className="text-stone-500">ขนาด / สเปค</dt>
+                  <div className="grid grid-cols-[5rem_minmax(0,1fr)] gap-3 sm:grid-cols-[7rem_minmax(0,1fr)] py-3.5">
+                    <dt className="text-stone-500">ขนาด / สเปก</dt>
                     <dd className="font-medium">{item.spec}</dd>
                   </div>
                 )}
-                {subgroup.brands && subgroup.brands.length > 0 && (
-                  <div className="grid grid-cols-[7rem_1fr] gap-4 py-3.5">
-                    <dt className="text-stone-500">ยี่ห้อที่สั่งได้</dt>
+                {brands && brands.length > 0 && (
+                  <div className="grid grid-cols-[5rem_minmax(0,1fr)] gap-3 sm:grid-cols-[7rem_minmax(0,1fr)] py-3.5">
+                    <dt className="text-stone-500">ยี่ห้อที่สอบถามได้</dt>
                     <dd>
-                      <BrandChips names={subgroup.brands} />
+                      <BrandChips names={brands} />
                     </dd>
                   </div>
                 )}
-                <div className="grid grid-cols-[7rem_1fr] gap-4 py-3.5">
+                <div className="grid grid-cols-[5rem_minmax(0,1fr)] gap-3 sm:grid-cols-[7rem_minmax(0,1fr)] py-3.5">
                   <dt className="text-stone-500">ราคา</dt>
                   <dd className="font-medium">เช็คราคาวันนี้ทาง LINE หรือโทร</dd>
                 </div>
-                <div className="grid grid-cols-[7rem_1fr] gap-4 py-3.5">
+                <div className="grid grid-cols-[5rem_minmax(0,1fr)] gap-3 sm:grid-cols-[7rem_minmax(0,1fr)] py-3.5">
                   <dt className="text-stone-500">การจัดส่ง</dt>
                   <dd>{group.delivery} รอบตลิ่งชัน</dd>
                 </div>
-                <div className="grid grid-cols-[7rem_1fr] gap-4 py-3.5">
+                <div className="grid grid-cols-[5rem_minmax(0,1fr)] gap-3 sm:grid-cols-[7rem_minmax(0,1fr)] py-3.5">
                   <dt className="text-stone-500">ร้าน</dt>
                   <dd>
                     {site.name} {site.address.short}
@@ -355,7 +409,7 @@ export default async function CatalogItemPage({ params }: Args) {
               id="order-title"
               className="mt-4 text-[clamp(1.9rem,4vw,3rem)] font-semibold leading-[1.1] tracking-[-0.03em]"
             >
-              สั่ง{item.name} ส่งถึงหน้างาน
+              สอบถาม{item.name} และการจัดส่ง
             </h2>
             <ol className="mt-8 space-y-5">
               {[

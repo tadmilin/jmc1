@@ -1,6 +1,4 @@
 import type { Category, Media, Product } from '@/payload-types'
-import { site } from '@/content/site'
-import { businessId } from '@/utils/organization-schema'
 
 /**
  * Absolute URL for a Payload media document. Media is served by /api/media/file/<filename>
@@ -51,39 +49,13 @@ export function truncateText(text: string, maxLength: number): string {
   return text.substring(0, maxLength - 1).trim() + '…'
 }
 
-/** The effective selling price: sale price when it undercuts the regular price. 0 means "ask for price". */
-export function currentPrice(product: Product): number {
-  if (product.salePrice && product.salePrice > 0 && product.salePrice < product.price) {
-    return product.salePrice
-  }
-  return product.price || 0
-}
-
-const availability: Record<NonNullable<Product['status']>, string> = {
-  active: 'https://schema.org/InStock',
-  out_of_stock: 'https://schema.org/OutOfStock',
-  inactive: 'https://schema.org/Discontinued',
-  discontinued: 'https://schema.org/Discontinued',
-}
-
-const condition: Record<string, string> = {
-  new: 'https://schema.org/NewCondition',
-  used: 'https://schema.org/UsedCondition',
-  refurbished: 'https://schema.org/RefurbishedCondition',
-  damaged: 'https://schema.org/DamagedCondition',
-}
-
-/**
- * Product JSON-LD. Most products are "สอบถามราคา" (price 0): Google requires `price` on every Offer, so an
- * unpriced product is emitted without `offers` rather than with an invalid one.
- */
+// Product pages invite a quote. The CMS defaults do not establish a live offer.
 export function generateProductSchema(product: Product, baseUrl: string): object {
   const url = `${baseUrl}/products/${encodeURIComponent(product.slug || '')}`
   const images = (product.images || [])
     .map((item) => absoluteMediaUrl(item.image as Media, baseUrl))
     .filter((u): u is string => !!u)
   const description = productSummary(product)
-  const price = currentPrice(product)
   const category = product.categories?.find((c): c is Category => typeof c === 'object')
 
   return {
@@ -102,22 +74,5 @@ export function generateProductSchema(product: Product, baseUrl: string): object
       brand: { '@type': 'Brand', name: product.structuredData.brand },
     }),
     ...(category && { category: category.title }),
-    ...(price > 0 && {
-      offers: {
-        '@type': 'Offer',
-        url,
-        price,
-        priceCurrency: 'THB',
-        availability: availability[product.status || 'active'],
-        itemCondition: condition[product.structuredData?.condition || 'new'],
-        ...(product.structuredData?.priceValidUntil && {
-          priceValidUntil: new Date(product.structuredData.priceValidUntil)
-            .toISOString()
-            .split('T')[0],
-        }),
-        seller: { '@id': businessId(baseUrl) },
-        areaServed: site.address.district,
-      },
-    }),
   }
 }

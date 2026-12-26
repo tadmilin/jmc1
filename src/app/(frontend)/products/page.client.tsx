@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 import React, { useEffect, useState } from 'react'
 import { ProductCard, type ProductCardData } from '@/components/ProductCard'
 import { Button } from '@/components/ui/button'
@@ -20,6 +21,7 @@ interface Category {
 export default function ProductsPageClient() {
   const [products, setProducts] = useState<ProductCardData[]>([])
   const [categories, setCategories] = useState<Category[]>([])
+  const [failed, setFailed] = useState(false)
   const [loading, setLoading] = useState(true)
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<string>('all')
@@ -46,9 +48,11 @@ export default function ProductsPageClient() {
 
   // Fetch products
   useEffect(() => {
+    const controller = new AbortController()
     const fetchProducts = async () => {
       try {
         setLoading(true)
+        setFailed(false)
 
         const params = new URLSearchParams({
           limit: limit.toString(),
@@ -58,7 +62,7 @@ export default function ProductsPageClient() {
 
         // Add search filter
         if (searchTerm.trim()) {
-          params.append('where[title][contains]', searchTerm.trim())
+          params.set('q', searchTerm.trim())
         }
 
         // Add category filter
@@ -69,26 +73,31 @@ export default function ProductsPageClient() {
         // Only show active products
         params.append('where[status][equals]', 'active')
 
-        const response = await fetch(`/api/public/products?${params.toString()}`)
+        const response = await fetch(`/api/public/products?${params.toString()}`, {
+          signal: controller.signal,
+        })
 
         if (response.ok) {
           const data = await response.json()
+          if (controller.signal.aborted) return
           setProducts(data.docs || [])
           setTotalPages(data.totalPages || 1)
           setTotalDocs(data.totalDocs || 0)
         } else {
-          console.error('Failed to fetch products:', response.status)
-          setProducts([])
+          throw Error('HTTP ' + response.status)
         }
       } catch (error) {
+        if (controller.signal.aborted) return
+        setFailed(true)
         console.error('Error fetching products:', error)
         setProducts([])
       } finally {
-        setLoading(false)
+        if (!controller.signal.aborted) setLoading(false)
       }
     }
 
     fetchProducts()
+    return () => controller.abort()
   }, [currentPage, searchTerm, selectedCategory])
 
   const handleSearch = (e: React.FormEvent) => {
@@ -107,13 +116,20 @@ export default function ProductsPageClient() {
         {/* Header */}
         <div className="mb-6 lg:mb-8">
           <h1 className="text-2xl sm:text-3xl font-bold mb-3 lg:mb-4 text-gray-900">
-            ร้านวัสดุก่อสร้าง ตลิ่งชัน ปากซอยชักพระ6 ใกล้ฉัน | อิฐ หิน ปูน ทราย เหล็ก ท่อ PVC
+            สินค้าและรุ่นจากร้านวัสดุก่อสร้าง ตลิ่งชัน
           </h1>
           <p className="text-gray-600 text-sm sm:text-base">
-            {totalDocs > 0 ? `พบสินค้า ${totalDocs} รายการ` : 'ไม่พบสินค้า'}
+            {!loading && !failed && `พบสินค้า ${totalDocs} รายการ · `}{' '}
+            เลือกรุ่นแล้วรวมรายการเพื่อขอราคาจากร้าน
           </p>
         </div>
 
+        <Link
+          href="/catalog"
+          className="mb-5 inline-flex font-semibold text-signal hover:underline"
+        >
+          ดูวัสดุทุกประเภท →
+        </Link>
         {/* Filters */}
         <div className="mb-6 lg:mb-8">
           <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-4">
@@ -123,9 +139,13 @@ export default function ProductsPageClient() {
                 <div className="relative">
                   <Input
                     type="text"
-                    placeholder="ค้นหาสินค้า..."
+                    aria-label="ค้นหาชื่อ รุ่น หรือรหัสสินค้า"
+                    placeholder="ชื่อ รุ่น หรือรหัสสินค้า"
                     value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
+                    onChange={(e) => {
+                      setSearchTerm(e.target.value)
+                      setCurrentPage(1)
+                    }}
                     className="w-full pr-20 text-base border-gray-200 focus:border-blue-500 focus:ring-blue-500 rounded-xl h-12 bg-white text-gray-900 placeholder:text-gray-500"
                   />
                   <Button
@@ -171,20 +191,24 @@ export default function ProductsPageClient() {
         {/* Products Grid */}
         {!loading && products.length > 0 && (
           <div className="mb-8">
-            <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
+            <div className="grid grid-cols-2 max-[339px]:grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-6">
               {products.map((product) => (
-                <div key={product.id} className="group">
-                  <div className="transform group-hover:scale-105 transition-all duration-300 ease-out">
-                    <ProductCard product={product} />
-                  </div>
-                </div>
+                <ProductCard key={product.id} product={product} />
               ))}
             </div>
           </div>
         )}
 
         {/* No Products */}
-        {!loading && products.length === 0 && (
+        {failed && (
+          <p role="alert" className="py-8">
+            เปิดรายการสินค้าไม่ได้ชั่วคราว{' '}
+            <Link href="/catalog" className="underline">
+              ดูแคตตาล็อกวัสดุ
+            </Link>
+          </p>
+        )}
+        {!loading && !failed && products.length === 0 && (
           <div className="text-center py-20">
             <div className="bg-gradient-to-br from-gray-50 to-gray-100 rounded-3xl shadow-lg p-12 max-w-lg mx-auto">
               <div className="w-24 h-24 bg-gradient-to-br from-blue-100 to-indigo-200 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">

@@ -7,8 +7,11 @@ export type CatalogItem = {
   /** URL segment: /catalog/<group>/<slug>. Unique across the whole catalogue; keep stable once published. */
   slug: string
   name: string
+  /** Product-specific makes take precedence over the broader subgroup. */
+  brands?: string[]
   /** Common sizes / grades / pack sizes, separated by " · ". */
   spec?: string
+  models?: { sku: string; size: string }[]
   /** What the product is and what it is for — the shop's own words, 1–3 sentences. */
   desc: string
   /** Jobs it suits ("เหมาะกับงาน"). Falls back to nothing when omitted. */
@@ -50,6 +53,8 @@ export type CatalogIcon =
   | 'bath'
   | 'plug'
   | 'tool'
+  | 'equipment'
+  | 'chemicals'
 
 export type CatalogGroup = {
   slug: string

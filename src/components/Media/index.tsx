@@ -19,7 +19,11 @@ export const Media: React.FC<Props> = (props) => {
           }
         : {})}
     >
-      {isVideo ? <VideoMedia {...props} /> : <Image {...props} resource={resource || undefined} />}
+      {isVideo ? (
+        <VideoMedia {...props} />
+      ) : (
+        <Image {...props} sizes={props.size} resource={resource || undefined} />
+      )}
     </Tag>
   )
 }

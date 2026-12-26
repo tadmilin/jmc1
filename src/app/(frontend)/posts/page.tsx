@@ -27,7 +27,7 @@ export default async function Page() {
         meta: true,
       },
     })
-    posts = result
+    posts = { ...result, page: result.page ?? 1 }
   } catch {
     // DB unavailable at build time — ISR will populate on first runtime request
   }
@@ -37,7 +37,7 @@ export default async function Page() {
       <PageClient />
       <div className="container mb-16">
         <div className="prose dark:prose-invert max-w-none">
-          <h1>Posts</h1>
+          <h1>บทความ</h1>
         </div>
       </div>
 

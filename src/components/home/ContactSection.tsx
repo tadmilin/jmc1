@@ -24,12 +24,12 @@ export function ContactSection() {
           </h2>
         </Reveal>
 
-        <div className="mt-12 grid gap-4 lg:grid-cols-12">
+        <div className="mt-12 grid grid-cols-1 gap-4 lg:grid-cols-12">
           <Reveal id="callback" className="lg:col-span-7">
             <CallbackForm />
           </Reveal>
 
-          <div className="grid gap-4 lg:col-span-5">
+          <div className="grid grid-cols-1 gap-4 lg:col-span-5">
             <Reveal delay={80} className="relative overflow-hidden rounded-[2rem] bg-line p-7 text-white sm:p-8">
               <div className="flex items-start justify-between gap-6">
                 <div>

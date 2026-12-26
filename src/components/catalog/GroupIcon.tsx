@@ -6,6 +6,8 @@ import {
   Cylinder,
   DoorOpen,
   Drill,
+  HardHat,
+  PaintBucket,
   Droplets,
   Grid3x3,
   House,
@@ -34,6 +36,8 @@ const icons: Record<CatalogIcon, React.ComponentType<LucideProps>> = {
   bath: Bath,
   plug: PlugZap,
   tool: Drill,
+  equipment: HardHat,
+  chemicals: PaintBucket,
 }
 
 export function GroupIcon({ icon, ...props }: { icon: CatalogIcon } & LucideProps) {

@@ -2,12 +2,13 @@
 
 import Link from 'next/link'
 import React, { useEffect, useMemo, useState } from 'react'
-import { ArrowUpRight, Search } from 'lucide-react'
+import { ArrowUpRight, Search, X } from 'lucide-react'
 
+import type { SearchRow } from '@/content/catalog'
+import { searchCatalog } from '@/content/catalog/search'
 import { LineIcon } from '@/components/site/icons'
+import { AddToQuote } from './QuoteList'
 import { lineMessageUrl, site } from '@/content/site'
-
-export type SearchRow = { name: string; spec?: string; group: string; href: string; terms: string }
 
 /**
  * Client-side search over the catalogue (a few hundred rows, so it filters in memory).
@@ -17,17 +18,22 @@ export function CatalogSearch({ rows }: { rows: SearchRow[] }) {
   const [q, setQ] = useState('')
 
   useEffect(() => {
-    const initial = new URLSearchParams(window.location.search).get('q')
-    if (initial) setQ(initial)
+    const sync = () => setQ(new URLSearchParams(window.location.search).get('q') ?? '')
+    sync()
+    window.addEventListener('popstate', sync)
+    return () => window.removeEventListener('popstate', sync)
   }, [])
 
-  const results = useMemo(() => {
-    const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean)
-    if (words.length === 0) return []
-    return rows.filter((r) => words.every((w) => r.terms.includes(w))).slice(0, 40)
-  }, [q, rows])
+  function updateQuery(value: string) {
+    setQ(value)
+    const url = new URL(window.location.href)
+    if (value.trim()) url.searchParams.set('q', value.trim())
+    else url.searchParams.delete('q')
+    window.history.replaceState(null, '', url)
+  }
 
   const query = q.trim()
+  const results = useMemo(() => searchCatalog(rows, query), [query, rows])
 
   return (
     <div className="relative">
@@ -43,37 +49,99 @@ export function CatalogSearch({ rows }: { rows: SearchRow[] }) {
           id="catalog-search"
           type="search"
           value={q}
-          onChange={(e) => setQ(e.target.value)}
-          placeholder="ค้นหา เช่น ปูนฉาบ ท่อ PVC"
+          onChange={(e) => updateQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') updateQuery('')
+          }}
+          maxLength={120}
+          placeholder="ค้นหาสินค้า ยี่ห้อ หรือขนาด"
           autoComplete="off"
-          className="h-16 w-full rounded-2xl border border-white/10 bg-white pl-14 pr-5 text-[1.02rem] text-ink shadow-[0_24px_60px_-30px_rgba(0,0,0,0.6)] placeholder:text-stone-400 focus:outline-none focus:ring-4 focus:ring-signal/30"
+          className="h-14 w-full rounded-xl border border-hairline bg-white pl-14 pr-14 text-base text-ink placeholder:text-stone-500 focus:outline-none focus:ring-4 focus:ring-signal-300 sm:h-16 [&::-webkit-search-cancel-button]:hidden"
         />
+        {q && (
+          <button
+            type="button"
+            aria-label="ล้างคำค้น"
+            className="absolute right-2 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-lg text-ink hover:bg-concrete"
+            onClick={() => {
+              updateQuery('')
+              document.getElementById('catalog-search')?.focus()
+            }}
+          >
+            <X className="h-5 w-5" />
+          </button>
+        )}
       </div>
+      <span className="sr-only" role="status">
+        {query && `พบ ${results.length} รายการ`}
+      </span>
+
+      {!query && (
+        <div className="mt-4 flex flex-wrap gap-2 xl:gap-1.5" aria-label="ค้นหาตามยี่ห้อ">
+          {[
+            'TOA',
+            'Beger',
+            'Panasonic',
+            'UNIC',
+            'BioBulb',
+            'Philips',
+            'FSL',
+            'JEM',
+            'DOS',
+            'SCG',
+            'ท่อน้ำไทย',
+          ].map((brand) => (
+            <button
+              key={brand}
+              type="button"
+              onClick={() => updateQuery(brand)}
+              className="min-h-10 rounded-lg bg-white/10 px-2.5 text-sm font-medium text-white ring-1 ring-inset ring-white/20 hover:bg-white/20"
+            >
+              {brand}
+            </button>
+          ))}
+        </div>
+      )}
 
       {query && (
         <div className="mt-3 overflow-hidden rounded-2xl border border-hairline bg-white text-ink shadow-[0_30px_70px_-35px_rgba(15,25,56,0.6)]">
           {results.length > 0 ? (
-            <ul className="max-h-[26rem] divide-y divide-hairline overflow-y-auto">
-              {results.map((r) => (
-                <li key={r.href}>
-                  <Link
-                    href={r.href}
-                    className="flex items-center justify-between gap-4 px-5 py-3.5 transition-colors hover:bg-concrete"
-                  >
-                    <span className="min-w-0">
-                      <span className="block truncate font-medium">{r.name}</span>
-                      <span className="block truncate text-sm text-stone-500">
-                        {r.group}
-                        {r.spec ? ` · ${r.spec}` : ''}
+            <>
+              <p className="bg-concrete px-5 py-2.5 text-sm font-semibold">
+                พบ {results.length} รายการ
+              </p>
+              <ul
+                key={query}
+                className="max-h-[min(45dvh,26rem)] divide-y divide-hairline overflow-y-auto"
+              >
+                {results.map((r) => (
+                  <li key={r.href} className="flex flex-wrap items-center gap-1 pr-3">
+                    <Link
+                      prefetch={false}
+                      href={r.href}
+                      className="flex min-w-0 flex-1 basis-32 items-center justify-between gap-2 break-words px-3 py-3.5 transition-colors hover:bg-concrete sm:px-5"
+                    >
+                      <span className="min-w-0">
+                        <span className="block break-words font-medium">{r.name}</span>
+                        <span className="block break-words text-sm text-stone-500">
+                          {r.group}
+                          {r.spec ? ` · ${r.spec}` : ''}
+                        </span>
                       </span>
-                    </span>
-                    <ArrowUpRight className="h-4 w-4 shrink-0 text-stone-400" />
-                  </Link>
-                </li>
-              ))}
-            </ul>
+                      <ArrowUpRight className="h-4 w-4 shrink-0 text-stone-400" />
+                    </Link>
+                    {!r.href.startsWith('/products/') && (
+                      <AddToQuote
+                        id={r.href}
+                        name={r.href.includes('#') ? `${r.name} · ${r.spec}` : r.name}
+                      />
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </>
           ) : (
-            <div className="px-5 py-6">
+            <div className="break-words px-5 py-6">
               <p className="font-medium">ยังไม่มี &ldquo;{query}&rdquo; ในรายการบนเว็บ</p>
               <p className="mt-1 text-sm text-stone-500">
                 ส่งชื่อหรือรูปสินค้ามาทาง LINE ร้านช่วยหาให้

@@ -14,6 +14,7 @@ const paths = [
   '/quotation',
   '/catalogs',
   '/calculator',
+  '/color-match',
   '/home-design',
 ]
 
