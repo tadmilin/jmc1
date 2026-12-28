@@ -1,7 +1,7 @@
 'use client'
 
 import Image from 'next/image'
-import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Images, Pause, Play } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { heroPhotos } from '@/content/heroPhotos'
 
@@ -58,7 +58,7 @@ export function HeroSlides() {
       role="region"
       aria-label="ภาพถ่ายจากจงมีชัยค้าวัสดุ"
       aria-roledescription="ภาพสไลด์"
-      className="hero-slides absolute inset-0 isolate overflow-hidden bg-ink text-white"
+      className="hero-slides absolute inset-0 isolate overflow-hidden rounded-2xl bg-shop text-white lg:rounded-[1.35rem]"
       onPointerEnter={(e) => {
         if (e.pointerType === 'mouse') setHover(true)
       }}
@@ -110,17 +110,20 @@ export function HeroSlides() {
         )
       })}
       <div className="hero-slide-shade pointer-events-none absolute inset-0 z-20" />
-      <div className="absolute inset-x-5 bottom-2 z-30 sm:inset-x-8 sm:bottom-4 lg:left-[15%] xl:bottom-7 xl:right-12">
-        <div className="flex items-end justify-between gap-3">
-          <div aria-live={playing ? 'off' : 'polite'} aria-atomic>
-            <p className="mb-1 font-mono text-xs font-medium tracking-widest text-white/75">
-              <span className="text-[#ffda66]">{number(current + 1)}</span> / {number(total)}
-            </p>
-            <p className="text-lg font-semibold leading-tight sm:text-2xl">
-              {heroPhotos[current]!.caption}
-            </p>
-          </div>
-          <div className="hero-slide-controls flex shrink-0">
+      <span className="absolute left-3 top-3 z-30 flex items-center gap-2 rounded-lg bg-shop/90 px-3 py-1.5 font-mono text-xs lg:left-5 lg:top-5">
+        <Images size={15} className="text-shop-sky" />
+        {number(current + 1)} / {number(total)}
+      </span>
+      <div className="absolute inset-x-4 bottom-1 z-30 lg:inset-x-8 lg:bottom-4">
+        <div className="flex items-center justify-between gap-2">
+          <p
+            className="text-balance text-sm font-semibold leading-tight min-[410px]:text-base lg:text-xl xl:text-2xl"
+            aria-live={playing ? 'off' : 'polite'}
+            aria-atomic
+          >
+            {heroPhotos[current]!.caption}
+          </p>
+          <div className="hero-slide-controls flex shrink-0 gap-1 lg:gap-2">
             <button type="button" aria-label="ภาพก่อนหน้า" onClick={() => show(target - 1)}>
               <ArrowLeft size={20} />
             </button>
@@ -140,7 +143,7 @@ export function HeroSlides() {
             </button>
           </div>
         </div>
-        <div className="mt-1 flex sm:mt-2">
+        <div className="flex lg:mt-2">
           {heroPhotos.map((photo, i) => (
             <button
               key={photo.src}

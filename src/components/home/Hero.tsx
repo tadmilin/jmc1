@@ -1,75 +1,100 @@
 import React from 'react'
-import { ArrowUpRight, Clock3, MapPin, Phone, Truck } from 'lucide-react'
+import { ArrowUpRight, Clock3, MapPin, Navigation, Phone, Store, Truck } from 'lucide-react'
 
 import { CountUp } from '@/components/site/CountUp'
 import { LineIcon } from '@/components/site/icons'
 import { site } from '@/content/site'
 import { HeroSlides } from './HeroSlides'
 
-export function Hero() {
+export function Hero({ nearby = false }: { nearby?: boolean }) {
   return (
-    <section className="bg-white text-ink">
-      <div className="delivery-hero relative isolate overflow-hidden text-white">
-        <div className="container-x">
-          <div className="relative z-10 pb-5 pt-8 sm:py-10 lg:w-[47%] lg:py-14 xl:py-[4.5rem]">
-            <h1>
-              <span className="kicker flex items-center gap-2 text-sm text-white sm:text-base">
-                <MapPin className="h-[1.125rem] w-[1.125rem] shrink-0 text-[#ffda54]" />
-                <span className="sr-only">ร้านวัสดุก่อสร้างใกล้ฉัน </span>
-                {site.address.short}
+    <section className="delivery-hero text-shop">
+      <div className="container-x grid gap-y-5 py-6 sm:py-9 md:grid-cols-[46%_1fr] md:gap-x-7 lg:gap-x-12 lg:gap-y-7 lg:py-12">
+        <div className="hero-copy relative">
+          <h1>
+            <span className="shop-sign kicker relative isolate inline-flex items-center gap-2 bg-shop py-2 pl-3 pr-7 text-sm font-semibold text-white lg:text-base">
+              <MapPin size={17} className="text-shop-sky" />
+              {!nearby && <span className="sr-only">ร้านวัสดุก่อสร้างใกล้ฉัน </span>}
+              {site.address.short}{' '}
+            </span>
+            <span className="hero-title mt-2 block text-[min(14.6vw,4.8rem)] font-bold leading-[1.12] tracking-[-0.035em] md:text-[min(6.7vw,5.75rem)] lg:mt-4">
+              <span className={nearby ? 'mask-line text-[0.86em]' : 'mask-line'}>
+                <span>{nearby ? 'ร้านวัสดุก่อสร้าง' : 'วัสดุก่อสร้าง '}</span>
               </span>
-              <span className="mt-5 block text-[min(13.6vw,5.4rem)] font-bold leading-[1.12] tracking-[-0.035em] lg:mt-7 lg:text-[min(5.8vw,5.25rem)]">
-                <span className="mask-line">
-                  <span>วัสดุก่อสร้าง</span>
-                </span>
-                <span className="mask-line text-[#ffda54]">
-                  <span style={{ animationDelay: '100ms' }}>ส่งถึงหน้างาน</span>
+              <span className="mask-line text-shop-blue">
+                <span className="relative w-fit" style={{ animationDelay: '100ms' }}>
+                  {nearby ? 'ใกล้ฉัน' : 'ส่งถึงหน้างาน'}
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 260 17"
+                    className="absolute -bottom-[0.15em] right-0 w-[51%] fill-shop-sky"
+                  >
+                    <path d="M0 16 11 8 260 1 246 12ZM220 14l29-1-5 3h-41Z" />
+                  </svg>
                 </span>
               </span>
-            </h1>
-            <p className="fade-in mt-4 text-base leading-relaxed text-white/90 sm:text-lg lg:mt-6">
-              ส่งรูปหรือรายการวัสดุทาง LINE
-              <br />
-              เราช่วยเช็กราคาและจัดรถให้เหมาะกับหน้างาน
-            </p>
-            <div className="fade-in mt-6 flex flex-wrap items-center gap-2.5 sm:mt-8 sm:gap-3">
-              <a
-                href={site.line.addUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-line h-[3.25rem] rounded-lg px-4 max-[359px]:px-2 max-[359px]:text-sm sm:h-14 sm:px-6 sm:text-base"
-              >
-                <LineIcon className="h-6 w-6 text-white" />
-                แอดไลน์ ขอราคา
-              </a>
-              <a
-                href={site.phone.href}
-                className="btn h-[3.25rem] rounded-lg px-3 ring-1 ring-inset ring-white/60 hover:bg-white/15 max-[359px]:px-2 sm:h-14 sm:px-5"
-              >
-                <Phone className="h-4 w-4" />
-                <span className="font-mono text-[0.84rem] max-[359px]:text-xs sm:text-base">
-                  {site.phone.display}
-                </span>
-              </a>
-            </div>
+            </span>
+          </h1>
+          <p className="fade-in mt-5 font-medium leading-relaxed text-ink-600 max-[359px]:text-[0.9375rem] sm:text-lg md:text-base lg:mt-7 lg:text-xl">
+            {nearby ? (
+              <>
+                {site.name}
+                <br />
+                {site.hours.label}
+              </>
+            ) : (
+              <>
+                ส่งรูปหรือรายการวัสดุพร้อมพิกัดทาง LINE
+                <br />
+                เราช่วยเช็กราคาและเลือกขนาดรถให้
+              </>
+            )}
+          </p>
+          <div className="fade-in mt-5 flex flex-wrap items-center gap-2 lg:mt-7 lg:gap-3">
             <a
-              href="#callback"
-              className="mt-3 inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-white/90 hover:underline"
+              href={nearby ? site.maps.directionsUrl : site.line.addUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-line h-[3.25rem] rounded-xl px-4 max-[359px]:px-2 max-[359px]:text-sm lg:h-14 lg:px-6 lg:text-base"
             >
-              ฝากเบอร์ให้ร้านโทรกลับ <ArrowUpRight className="h-4 w-4" />
+              {nearby ? (
+                <>
+                  <Navigation size={19} />
+                  นำทางมาร้าน
+                </>
+              ) : (
+                <>
+                  <LineIcon className="h-6 w-6 text-white" />
+                  แอดไลน์ ขอราคา
+                </>
+              )}
+            </a>
+            <a
+              href={site.phone.href}
+              className="btn h-[3.25rem] rounded-xl bg-shop px-3 text-white hover:bg-shop-blue max-[359px]:px-2 lg:h-14 lg:px-5"
+            >
+              <Phone size={16} />
+              <span className="font-mono text-[0.84rem] max-[359px]:text-xs lg:text-base">
+                {site.phone.display}
+              </span>
             </a>
           </div>
-
+          <a
+            href={nearby ? '#service-area' : '#callback'}
+            className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-shop-blue underline decoration-shop-blue/40 underline-offset-4 hover:decoration-current lg:mt-2"
+          >
+            {nearby ? 'เช็กระยะทางจากจุดของคุณ' : 'ฝากเบอร์ให้ร้านโทรกลับ'}
+            <ArrowUpRight size={16} />
+          </a>
         </div>
-        <div className="delivery-hero-media relative h-[clamp(19rem,80vw,32rem)] lg:absolute lg:inset-y-0 lg:right-0 lg:h-auto lg:w-[54%]">
+
+        <div className="relative -mt-4 aspect-[1.25] md:col-start-2 md:row-span-2 md:row-start-1 md:mt-0 md:aspect-auto">
           <HeroSlides />
         </div>
-      </div>
 
-      <div className="border-b border-hairline">
-        <dl className="container-x grid grid-cols-3 divide-x divide-hairline py-5 lg:py-6">
+        <dl className="grid grid-cols-3 divide-x divide-shop-blue/25 text-center md:border-t-2 md:border-shop-blue/30 md:pt-5">
           {[
-            { icon: Clock3, value: site.facts.years, suffix: '+ ปี', label: 'ประสบการณ์' },
+            { icon: Store, value: site.facts.years, suffix: '+ ปี', label: 'ประสบการณ์' },
             {
               icon: Truck,
               value: site.facts.deliveryRadiusKm,
@@ -77,23 +102,20 @@ export function Hero() {
               label: 'ระยะจัดส่ง',
             },
             {
-              icon: MapPin,
+              icon: Clock3,
               value: site.hours.days.length,
               suffix: ' วัน',
               label: site.hours.daysLabel,
               time: `${site.hours.opens}–${site.hours.closes}`,
             },
           ].map(({ icon: Icon, value, suffix, label, time }) => (
-            <div
-              key={label}
-              className="flex flex-col-reverse items-center justify-end gap-1 sm:justify-center px-1 text-center sm:flex-row-reverse sm:gap-3"
-            >
-              <dt className="text-[0.75rem] leading-5 text-stone-600 sm:text-sm">
+            <div key={label} className="flex flex-col-reverse justify-end gap-1">
+              <dt className="text-xs leading-5 text-ink-600 lg:text-sm">
                 {label}
                 {time && <span className="block whitespace-nowrap xl:inline"> {time}</span>}
               </dt>
-              <dd className="flex shrink-0 items-center gap-3 text-2xl font-bold tracking-tight lg:text-3xl">
-                <Icon className="hidden h-6 w-6 text-signal lg:block" />
+              <dd className="flex items-center justify-center gap-2 text-xl font-bold tracking-tight lg:text-2xl">
+                <Icon className="hidden text-shop-blue lg:block" size={21} />
                 <CountUp value={value} suffix={suffix} />
               </dd>
             </div>

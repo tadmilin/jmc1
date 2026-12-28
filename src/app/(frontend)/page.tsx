@@ -9,6 +9,7 @@ import { DeliveryGallery } from '@/components/home/DeliveryGallery'
 import { Faq } from '@/components/home/Faq'
 import { FinalCta } from '@/components/home/FinalCta'
 import { Hero } from '@/components/home/Hero'
+import { HomeTools } from '@/components/home/HomeTools'
 import { PromoBanner } from '@/components/home/PromoBanner'
 import { ServiceArea } from '@/components/home/ServiceArea'
 import { site } from '@/content/site'
@@ -37,6 +38,7 @@ export default async function HomePage() {
   return (
     <main id="main">
       <Hero />
+      <HomeTools />
       <DeliveryGallery items={deliveries} />
       <PromoBanner items={promos} />
       <CategoryGrid home />

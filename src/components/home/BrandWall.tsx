@@ -1,76 +1,75 @@
 import Image from 'next/image'
 import React from 'react'
+import { ArrowUpRight } from 'lucide-react'
 
 import { Reveal } from '@/components/site/Reveal'
-import { brands, type Brand } from '@/content/brands'
-
-function BrandTile({ brand, duplicate }: { brand: Brand; duplicate?: boolean }) {
-  return (
-    <li
-      aria-hidden={duplicate || undefined}
-      data-dup={duplicate ? '' : undefined}
-      className="mr-3 flex h-24 w-44 shrink-0 items-center justify-center rounded-2xl border border-hairline bg-white px-6 shadow-[0_10px_28px_-20px_rgba(15,25,56,0.45)] sm:mr-4 sm:h-28 sm:w-52"
-    >
-      {brand.logo ? (
-        <Image
-          src={brand.logo}
-          alt={brand.name}
-          width={160}
-          height={64}
-          className="h-12 w-auto max-w-full object-contain sm:h-14"
-        />
-      ) : (
-        <span className="flex flex-col items-center text-center">
-          <span className="text-xl font-bold tracking-tight text-signal-700 sm:text-[1.4rem]">{brand.name}</span>
-          {brand.note && <span className="mt-1 text-[0.72rem] text-stone-500">{brand.note}</span>}
-        </span>
-      )}
-    </li>
-  )
-}
-
-function MarqueeRow({ items, reverse, duration }: { items: Brand[]; reverse?: boolean; duration: number }) {
-  // Two identical halves (spaced with margins, not gap) so translating -50% loops seamlessly.
-  return (
-    <div className="marquee-host relative overflow-hidden [mask-image:linear-gradient(to_right,transparent,#000_8%,#000_92%,transparent)]">
-      <ul
-        className="marquee py-1.5"
-        data-direction={reverse ? 'reverse' : undefined}
-        style={{ ['--marquee-duration' as string]: `${duration}s` }}
-      >
-        {items.map((b) => (
-          <BrandTile key={b.name} brand={b} />
-        ))}
-        {items.map((b) => (
-          <BrandTile key={`${b.name}-dup`} brand={b} duplicate />
-        ))}
-      </ul>
-    </div>
-  )
-}
+import { LineIcon } from '@/components/site/icons'
+import { brands } from '@/content/brands'
+import { lineMessageUrl } from '@/content/site'
 
 export function BrandWall() {
-  const half = Math.ceil(brands.length / 2)
   return (
-    <section aria-labelledby="brands-title" className="overflow-hidden bg-paper py-20 sm:py-28">
+    <section aria-labelledby="brands-title" className="bg-shop-ice py-10 lg:py-16">
       <div className="container-x">
-        <Reveal className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
-          <div>
-            <p className="eyebrow text-signal">Brands</p>
-            <h2 id="brands-title" className="mt-4 max-w-2xl text-[clamp(2rem,4.6vw,3.5rem)] font-semibold leading-[1.08] tracking-[-0.03em]">
-              แบรนด์ดังที่ช่างใช้ มีที่นี่
-            </h2>
+        <Reveal className="overflow-hidden rounded-2xl border border-shop-blue/30 bg-white text-shop">
+          <div className="flex flex-col justify-between gap-3 border-b-[5px] border-shop-sky bg-shop p-5 text-white sm:p-7 lg:flex-row lg:items-end lg:p-9">
+            <div>
+              <p className="eyebrow text-shop-sky">Brands</p>
+              <h2
+                id="brands-title"
+                className="mt-2 text-[clamp(1.75rem,4vw,3.25rem)] font-bold leading-tight tracking-[-0.03em]"
+              >
+                แบรนด์ดังที่ช่างใช้ <span className="inline-block text-shop-sky">มีที่นี่</span>
+              </h2>
+            </div>
+            <p className="text-sm leading-relaxed text-white/85 sm:text-base">
+              ตั้งแต่ปูน เหล็ก สี ไปจนถึงสุขภัณฑ์และเครื่องมือช่าง
+              <br />
+              ไม่เจอรุ่นที่ต้องการ ทักไลน์ถามร้านได้เลย
+            </p>
           </div>
-          <p className="max-w-sm text-[0.98rem] leading-7 text-stone-600">
-            แบรนด์ที่เรามีจำหน่าย ตั้งแต่ปูน เหล็ก สี ไปจนถึงสุขภัณฑ์และเครื่องมือช่าง ไม่เจอรุ่นที่ต้องการ ทักไลน์ถามได้
-          </p>
+          <ul className="grid grid-cols-3 gap-px bg-shop-blue/20 sm:grid-cols-5 lg:grid-cols-6">
+            {brands.map((brand) => (
+              <li
+                key={brand.name}
+                className="flex h-20 flex-col items-center justify-center bg-white px-2 text-center sm:h-24 sm:px-4 lg:h-28 lg:px-6"
+              >
+                {brand.logo ? (
+                  <Image
+                    src={brand.logo}
+                    alt={brand.name}
+                    width={160}
+                    height={64}
+                    className="h-10 w-auto max-w-full object-contain sm:h-12 lg:h-16"
+                  />
+                ) : (
+                  <>
+                    <span className="text-base font-bold tracking-tight sm:text-xl lg:text-2xl">
+                      {brand.name}
+                    </span>
+                    <span className="text-[0.65rem] leading-tight text-ink-600 sm:text-xs">
+                      {brand.note}
+                    </span>
+                  </>
+                )}
+              </li>
+            ))}
+            <li>
+              <a
+                href={lineMessageUrl('ขอสอบถามยี่ห้อและรุ่นสินค้าครับ')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex h-full min-h-20 flex-col items-center justify-center gap-1 bg-shop text-center text-sm font-semibold text-white hover:bg-shop-blue focus-visible:outline-offset-[-4px] lg:text-lg"
+              >
+                <LineIcon className="h-6 w-6 text-line lg:h-8 lg:w-8" letterColor="#032957" />
+                <span className="flex items-center gap-0.5">
+                  ถามรุ่นสินค้า <ArrowUpRight size={16} />
+                </span>
+              </a>
+            </li>
+          </ul>
         </Reveal>
       </div>
-
-      <Reveal className="mt-12 space-y-3 sm:space-y-4" delay={100}>
-        <MarqueeRow items={brands.slice(0, half)} duration={70} />
-        <MarqueeRow items={brands.slice(half)} duration={80} reverse />
-      </Reveal>
     </section>
   )
 }

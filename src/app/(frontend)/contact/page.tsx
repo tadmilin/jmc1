@@ -19,7 +19,14 @@ export async function generateMetadata(): Promise<Metadata> {
     title,
     description,
     alternates: { canonical: url },
-    openGraph: { title, description, url, locale: 'th_TH', type: 'website' },
+    openGraph: {
+      title,
+      description,
+      url,
+      locale: 'th_TH',
+      type: 'website',
+      images: [{ url: site.seo.ogImage, width: 1200, height: 630, alt: site.name }],
+    },
   }
 }
 

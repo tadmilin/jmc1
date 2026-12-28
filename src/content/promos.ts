@@ -2,7 +2,7 @@
  * Promo posters (the shop's Facebook ad creatives, 1:1). Files live in /public/images/promos.
  * The text is baked into the images, so they are always shown whole (never cropped) and the
  * alt text repeats the poster copy. Each tile opens a LINE chat prefilled with `lineText`.
- * Page posts tagged #พร้อมส่ง replace the legacy posters. The delivery series stays visible.
+ * Featured posters come first, followed by #พร้อมส่ง posts and the older delivery series.
  */
 export type Promo = {
   src: string
@@ -47,5 +47,23 @@ export const promos: Promo[] = [
     alt: 'แผ่นบอร์ด ไม้หน้าสาม พร้อมส่ง ยิปซัมบอร์ด SHERA Board ไม้แบบแดง ไม้หน้าสาม ไม้ดำ จงมีชัยค้าวัสดุ ศูนย์สี TOA Color World ปากซอยชักพระ 6',
     title: 'แผ่นบอร์ด ไม้หน้าสาม พร้อมส่ง',
     lineText: 'สนใจแผ่นบอร์ด / ไม้หน้าสาม ขอราคาหน่อยครับ',
+  },
+  {
+    src: '/images/promos/shop-steel.webp',
+    alt: 'เหล็กกล่องในโกดังและเหล็กเส้นบนรถของจงมีชัยค้าวัสดุ ส่งถึงหน้างาน ทักไลน์ขอราคา',
+    title: 'เหล็กกล่องและเหล็กเส้น',
+    lineText: 'สนใจเหล็กเส้นหรือเหล็กกล่อง ขอสอบถามขนาด ราคา และการจัดส่งครับ',
+  },
+  {
+    src: '/images/promos/shop-bricks.webp',
+    alt: 'อิฐบล็อกหน้าร้านและอิฐมวลเบาบนรถกระบะ จงมีชัยค้าวัสดุ แจ้งชนิดและจำนวนทางไลน์ให้ร้านเช็กราคา',
+    title: 'อิฐบล็อกและอิฐมวลเบา',
+    lineText: 'สนใจอิฐบล็อกหรืออิฐมวลเบา ขอสอบถามราคาและการจัดส่งครับ',
+  },
+  {
+    src: '/images/promos/shop-aggregate.webp',
+    alt: 'รถของจงมีชัยค้าวัสดุเทหินและทรายที่หน้างาน ทักไลน์ขอราคา',
+    title: 'หินและทราย',
+    lineText: 'สนใจหินและทราย ขอสอบถามราคาและการจัดส่งครับ',
   },
 ]

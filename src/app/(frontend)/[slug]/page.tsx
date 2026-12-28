@@ -15,6 +15,7 @@ import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import StructuredData from '@/components/SEO/StructuredData'
 import { generatePageSchemas } from '@/utils/contact-about-schema'
+import { downloads, isAboutPlaceholder, ShopPageIntro } from './ShopPageIntro'
 
 export const dynamicParams = true
 
@@ -69,6 +70,10 @@ export default async function Page({ params: paramsPromise }: Args) {
   }
 
   const { hero, layout, title, meta } = page
+  const showIntro =
+    (slug === 'aboutus' || slug === 'catalogs') &&
+    (hero.type === 'none' || (hero.type === 'lowImpact' && !hero.richText))
+  const placeholder = !draft && slug === 'aboutus' && isAboutPlaceholder(layout ?? [])
   const pageTitle = (meta?.title || (typeof title === 'string' ? title : '')) ?? ''
 
   const pageSchemas =
@@ -77,7 +82,7 @@ export default async function Page({ params: paramsPromise }: Args) {
     : []
 
   return (
-    <article className="pb-24">
+    <main id="main" className="pb-24">
       <PageClient />
       {/* Allows redirects for valid pages too */}
       <PayloadRedirects disableNotFound url={url} />
@@ -88,9 +93,10 @@ export default async function Page({ params: paramsPromise }: Args) {
         <StructuredData key={i} data={schema} />
       ))}
 
+      {showIntro && <ShopPageIntro slug={slug} />}
       <RenderHero {...hero} pageTitle={pageTitle} />
-      <RenderBlocks blocks={layout as unknown as Array<{ blockType: string } & Record<string, unknown>>} />
-    </article>
+      {!placeholder && <RenderBlocks blocks={layout} />}
+    </main>
   )
 }
 
@@ -100,6 +106,10 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
     slug,
   })
 
+  // The old CMS description promotes unconfirmed free shipping on this PDF index.
+  if (slug === 'catalogs' && page?.meta?.description?.includes('ส่งฟรี')) {
+    return generateMeta({ doc: { ...page, meta: { ...page.meta, ...downloads } }, pageType: 'page' })
+  }
   const pageType = slug === 'home' ? 'home' : 'page'
   return generateMeta({ doc: page, pageType })
 }

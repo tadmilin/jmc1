@@ -146,13 +146,11 @@ export function parseShowcase(posts: GraphPost[], sizes: GraphPhotoSizes = {}): 
   return { deliveries, promos }
 }
 
-/** Tagged Facebook promos take the place of the original three campaign posters. */
+/** Keep the shop's featured posters first, even when Facebook has new posts. */
 export function mergeShowcase(fb: FacebookShowcase): FacebookShowcase {
   return {
     deliveries: [...fb.deliveries, ...staticDeliveries].slice(0, MAX_DELIVERIES),
-    promos: fb.promos.length
-      ? [...fb.promos.slice(0, MAX_PROMOS), ...deliveryPosters]
-      : [...deliveryPosters, ...staticPromos],
+    promos: [...staticPromos, ...fb.promos.slice(0, MAX_PROMOS), ...deliveryPosters],
   }
 }
 

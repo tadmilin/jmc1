@@ -29,9 +29,12 @@ export function PromoBanner({ items }: { items: Promo[] }) {
   }, [items.length])
 
   useEffect(() => {
-    update()
-    window.addEventListener('resize', update)
-    return () => window.removeEventListener('resize', update)
+    const el = track.current
+    if (!el?.firstElementChild) return
+    const observer = new ResizeObserver(update)
+    observer.observe(el)
+    observer.observe(el.firstElementChild)
+    return () => observer.disconnect()
   }, [update])
 
   const goTo = (i: number) => {
@@ -46,16 +49,16 @@ export function PromoBanner({ items }: { items: Promo[] }) {
   if (items.length === 0) return null
 
   return (
-    <section aria-labelledby="promos-title" className="bg-ink text-paper">
+    <section aria-labelledby="promos-title" className="bg-shop text-white">
       <div className="container-x">
-        <Reveal className="flex flex-col justify-between gap-6 py-14 sm:flex-row sm:items-end sm:py-16">
+        <Reveal className="flex flex-col justify-between gap-5 py-8 sm:flex-row sm:items-end sm:py-10">
           <div>
-            <p className="eyebrow text-signal-300">Ready to ship</p>
+            <p className="eyebrow text-shop-sky">Ready to ship</p>
             <h2
               id="promos-title"
-              className="mt-4 text-[clamp(1.9rem,4.2vw,3.25rem)] font-semibold leading-tight tracking-[-0.03em]"
+              className="mt-2 text-[clamp(1.9rem,4.2vw,3.25rem)] font-bold leading-tight tracking-[-0.03em]"
             >
-              สินค้าพร้อมส่ง <span className="inline-block">ทักแชทสั่งได้เลย</span>
+              สินค้าพร้อมส่ง <span className="inline-block text-shop-sky">ทักแชทสั่งได้เลย</span>
             </h2>
           </div>
           <a
@@ -73,7 +76,7 @@ export function PromoBanner({ items }: { items: Promo[] }) {
       <ul
         ref={track}
         onScroll={update}
-        className="no-scrollbar relative flex snap-x snap-mandatory gap-0.5 overflow-x-auto bg-ink"
+        className="no-scrollbar relative flex snap-x snap-mandatory gap-0.5 overflow-x-auto"
       >
         {items.map((p) => (
           <li key={p.src} className="w-full shrink-0 snap-start sm:w-[calc((100%-2px)/2)] lg:w-[calc((100%-4px)/3)]">
@@ -82,7 +85,7 @@ export function PromoBanner({ items }: { items: Promo[] }) {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`${p.title} — ทักแชท LINE`}
-              className="group relative block aspect-square overflow-hidden bg-ink-600 focus-visible:outline-offset-[-4px]"
+              className="group relative block aspect-square overflow-hidden bg-black/20 focus-visible:outline-offset-[-4px]"
             >
               <Image
                 src={p.src}

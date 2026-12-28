@@ -35,14 +35,14 @@ export function DeliveryGallery({ items: deliveries }: { items: Delivery[] }) {
   }
 
   return (
-    <section aria-labelledby="deliveries-title" className="relative overflow-hidden bg-white py-20 text-ink sm:py-28">
+    <section aria-labelledby="deliveries-title" className="relative overflow-hidden bg-white py-12 text-shop lg:py-16">
       <div className="container-x">
         <Reveal className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
           <div>
-            <p className="eyebrow text-signal">On the road</p>
+            <p className="eyebrow text-shop-blue">JMC / On the road</p>
             <h2
               id="deliveries-title"
-              className="mt-4 text-[clamp(2rem,4.6vw,3.5rem)] font-semibold leading-[1.08] tracking-[-0.03em]"
+              className="mt-2 text-[clamp(2rem,4.6vw,3.5rem)] font-bold leading-tight tracking-[-0.03em]"
             >
               ส่งจริง ทุกวัน
             </h2>
@@ -73,7 +73,7 @@ export function DeliveryGallery({ items: deliveries }: { items: Delivery[] }) {
         </Reveal>
       </div>
 
-      <Reveal delay={120} className="mt-12">
+      <Reveal delay={120} className="mt-8">
         <ul
           ref={track}
           onScroll={update}
@@ -82,7 +82,7 @@ export function DeliveryGallery({ items: deliveries }: { items: Delivery[] }) {
           {deliveries.map((d, i) => (
             <li
               key={d.src}
-              className="group relative w-[78vw] shrink-0 snap-start overflow-hidden rounded-3xl bg-concrete sm:w-[22rem] lg:w-[24rem]"
+              className="group relative w-[78vw] shrink-0 snap-start overflow-hidden rounded-2xl bg-shop-ice sm:w-[22rem] lg:w-[24rem]"
             >
               <div className="relative aspect-[3/4]">
                 <Image
@@ -94,10 +94,10 @@ export function DeliveryGallery({ items: deliveries }: { items: Delivery[] }) {
                   loading={i < 3 ? 'eager' : 'lazy'}
                 />
               </div>
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/85 via-ink/30 to-transparent p-5 pt-16 text-paper">
-                <p className="font-mono text-[0.7rem] text-stone-300">{String(i + 1).padStart(2, '0')} / {String(deliveries.length).padStart(2, '0')}</p>
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-shop via-shop/70 to-transparent p-5 pt-16 text-white">
+                <p className="font-mono text-xs text-shop-sky">{String(i + 1).padStart(2, '0')} / {String(deliveries.length).padStart(2, '0')}</p>
                 <p className="mt-1 text-lg font-semibold leading-snug">{d.material}</p>
-                {d.vehicle && <p className="mt-0.5 text-sm text-stone-300">{d.vehicle}</p>}
+                {d.vehicle && <p className="mt-0.5 text-sm text-white/90">{d.vehicle}</p>}
               </div>
             </li>
           ))}

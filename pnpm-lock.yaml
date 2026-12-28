@@ -194,6 +194,9 @@ devDependencies:
   '@types/express':
     specifier: 5.0.3
     version: 5.0.3
+  '@types/google.maps':
+    specifier: 3.67.1
+    version: 3.67.1
   '@types/node':
     specifier: 20.10.4
     version: 20.10.4
@@ -4934,6 +4937,10 @@ packages:
       '@types/body-parser': 1.19.6
       '@types/express-serve-static-core': 5.0.6
       '@types/serve-static': 1.15.8
+    dev: true
+
+  /@types/google.maps@3.67.1:
+    resolution: {integrity: sha512-QdE8NLNQqtcviVa9THwgLVMU1prlZtYWYcOFQzhsjRBTQgTbcvLT2mgPsa7SeLsQJToMb83pvAiEEH01AZlHWw==}
     dev: true
 
   /@types/hast@3.0.4:

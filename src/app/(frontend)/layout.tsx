@@ -57,12 +57,8 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: 'th_TH',
       type: 'website',
     },
-    twitter: {
-      card: 'summary_large_image',
-      title: site.seo.title,
-      description: site.seo.description,
-      images: [ogImageUrl],
-    },
+    // Next fills the card from each route's Open Graph data.
+    twitter: { card: 'summary_large_image' },
   }
 }
 

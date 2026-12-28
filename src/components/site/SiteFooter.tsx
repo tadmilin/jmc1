@@ -33,7 +33,15 @@ export function SiteFooter() {
             <ul className="mt-8 space-y-4 text-[0.95rem]">
               <li className="flex gap-3">
                 <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-signal-300" />
-                <address className="not-italic leading-7 text-stone-300">{fullAddress}</address>
+                <address className="not-italic leading-7 text-stone-300">
+                  {fullAddress}
+                  <Link
+                    href="/construction-materials-near-me"
+                    className="block w-fit text-shop-sky underline underline-offset-4 hover:text-paper"
+                  >
+                    แผนที่และเส้นทางมาร้าน
+                  </Link>
+                </address>
               </li>
               <li className="flex gap-3">
                 <Clock className="mt-0.5 h-5 w-5 shrink-0 text-signal-300" />
@@ -63,11 +71,21 @@ export function SiteFooter() {
                   </li>
                 ))}
                 <li>
+                  <Link href="/aboutus" className="link-underline text-stone-300 hover:text-paper">
+                    เกี่ยวกับร้าน
+                  </Link>
+                </li>
+                <li>
                   <Link
                     href="/categories"
                     className="link-underline text-stone-300 hover:text-paper"
                   >
                     หมวดหมู่สินค้า
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/catalogs" className="link-underline text-stone-300 hover:text-paper">
+                    ดาวน์โหลดแคตตาล็อก
                   </Link>
                 </li>
                 <li>
@@ -87,7 +105,7 @@ export function SiteFooter() {
                   <li key={area.slug}>
                     <Link
                       href={`/service-areas/${area.slug}`}
-                      className="link-underline whitespace-nowrap text-stone-300 hover:text-paper"
+                      className="link-underline inline-block max-w-full text-balance text-stone-300 hover:text-paper"
                     >
                       วัสดุก่อสร้าง {area.name}
                     </Link>

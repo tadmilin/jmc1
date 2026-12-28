@@ -165,7 +165,7 @@ export function SiteHeader() {
         <div className="hidden border-b border-hairline bg-white lg:block">
           <div className="container-x flex items-center justify-between">
             {navigation}
-            <OpenStatus tone="light" className="shrink-0 bg-transparent px-0 ring-0" />
+            <OpenStatus tone="light" className="ml-3 bg-transparent px-0 text-balance ring-0" />
           </div>
         </div>
       )}

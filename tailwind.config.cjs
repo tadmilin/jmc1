@@ -120,6 +120,7 @@ module.exports = {
       colors: {
         ink,
         signal,
+        shop: { DEFAULT: '#032957', blue: '#0055c8', sky: '#60d9ff', ice: '#eaf7ff' },
         paper: '#F9FBFD',
         concrete: '#EBF1FA',
         hairline: '#D1DBEB',
