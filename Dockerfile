@@ -1,5 +1,7 @@
 ### ── Stage 1: build ──────────────────────────────────────────────
-FROM node:22.15.0-alpine3.21 AS builder
+# The catalogue builds and queries an SQLite FTS5 trigram index in both stages.
+FROM node:22.24.0-alpine3.24 AS base
+FROM base AS builder
 
 WORKDIR /app
 
@@ -40,7 +42,7 @@ RUN npx -y update-browserslist-db@latest
 RUN pnpm run build
 
 ### ── Stage 2: production runtime ────────────────────────────────
-FROM node:22.15.0-alpine3.21 AS runner
+FROM base AS runner
 
 WORKDIR /app
 
