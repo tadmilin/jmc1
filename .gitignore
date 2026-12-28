@@ -9,6 +9,7 @@ node_modules
 .env*.local
 !.env.example
 .next
+/.catalog-data/
 .vercel
 
 # Payload default media upload directory

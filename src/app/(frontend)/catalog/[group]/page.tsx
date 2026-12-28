@@ -8,6 +8,8 @@ import { ArrowUpRight } from 'lucide-react'
 import { BrandChips } from '@/components/catalog/BrandChips'
 import { GroupIcon } from '@/components/catalog/GroupIcon'
 import { ItemCard } from '@/components/catalog/ItemCard'
+import { ProducerGallery } from '@/components/catalog/ProducerGallery'
+import models from '@/content/catalog/manufacturers.json'
 import { QuoteActions } from '@/components/catalog/QuoteActions'
 import { SpecPlate } from '@/components/catalog/SpecPlate'
 import { Faq } from '@/components/home/Faq'
@@ -192,9 +194,18 @@ export default async function CatalogGroupPage({ params }: Args) {
         </div>
       </section>
 
+      <ProducerGallery models={models.filter((model) => model.group === group.slug)} />
+
       <section className="bg-concrete pb-20 pt-10 sm:pb-24">
         <div className="container-x">
           <nav aria-label="หมวดย่อย" className="flex flex-wrap gap-2">
+            <Link
+              href={`/catalog?view=all&group=${group.slug}#catalog-results`}
+              prefetch={false}
+              className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-signal"
+            >
+              ค้นทุกรหัสในหมวดนี้
+            </Link>
             {group.subgroups.map((s) => (
               <a
                 key={s.slug}

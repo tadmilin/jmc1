@@ -10,6 +10,9 @@ import { ItemCard } from '@/components/catalog/ItemCard'
 import { QuoteActions } from '@/components/catalog/QuoteActions'
 import { AddToQuote } from '@/components/catalog/QuoteList'
 import { SpecPlate } from '@/components/catalog/SpecPlate'
+import { ProducerGallery } from '@/components/catalog/ProducerGallery'
+import { modelPhoto } from '@/content/catalog/producer-search'
+import models from '@/content/catalog/manufacturers.json'
 import { Faq } from '@/components/home/Faq'
 import { FinalCta } from '@/components/home/FinalCta'
 import StructuredData from '@/components/SEO/StructuredData'
@@ -90,6 +93,7 @@ export default async function CatalogItemPage({ params }: Args) {
   const number = catalogEntries.findIndex((e) => e.item.slug === item.slug) + 1
   const photo = group.photo ?? { src: deliveries[0]!.src, alt: deliveries[0]!.alt }
   const message = quoteMessage(item)
+  const examples = models.filter((model) => model.item === item.slug)
 
   const schema = [
     {
@@ -226,21 +230,39 @@ export default async function CatalogItemPage({ params }: Args) {
             className="fade-in hidden sm:block lg:col-span-5"
             style={{ ['--d' as string]: '200ms' }}
           >
-            <SpecPlate
-              icon={group.icon}
-              title={item.name}
-              chips={specs}
-              code={`No. ${String(number).padStart(3, '0')}`}
-              note={`ส่งถึงหน้างานด้วย${group.delivery}`}
-            />
+            {examples[0] ? (
+              <a
+                href="#models-title"
+                className="relative block aspect-[4/3] overflow-hidden rounded-2xl bg-white"
+              >
+                <Image
+                  src={modelPhoto(examples[0])}
+                  alt={examples[0].name}
+                  fill
+                  priority
+                  unoptimized
+                  className="object-contain p-6"
+                />
+              </a>
+            ) : (
+              <SpecPlate
+                icon={group.icon}
+                title={item.name}
+                chips={specs}
+                code={`No. ${String(number).padStart(3, '0')}`}
+                note={`ส่งถึงหน้างานด้วย${group.delivery}`}
+              />
+            )}
           </div>
         </div>
       </section>
 
+      <ProducerGallery models={examples} />
+
       {item.models?.length ? (
         <section className="container-x pt-10" aria-labelledby="size-list">
           <h2 id="size-list" className="mb-4 text-2xl font-semibold">
-            เลือกขนาดเพื่อขอราคา
+            เลือกรุ่นหรือขนาดเพื่อขอราคา
           </h2>
           <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {item.models.map(({ sku, size }) => (

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
 import {
   catalog,
   catalogEntries,
@@ -7,11 +8,53 @@ import {
   makeSearchRows,
 } from '../src/content/catalog'
 import { searchCatalog } from '../src/content/catalog/search'
+import models from '../src/content/catalog/manufacturers.json'
+import { findModels, modelPhoto } from '../src/content/catalog/producer-search'
 import { formatRequest, readSelection } from '../src/utils/quote-list'
 
 const searchRows = makeSearchRows(catalogEntries)
-const models = searchRows.filter((r) => r.href.includes('#pile'))
-assert.equal(new Set(models.map((m) => m.spec)).size, 27)
+const seen = new Set<string>()
+const groups = new Map(catalogEntries.map(({ group, item }) => [item.slug, group.slug]))
+const groupSlugs = new Set(groups.values())
+for (const model of models) {
+  assert.ok(groupSlugs.has(model.group), model.name)
+  if (model.item) assert.equal(groups.get(model.item), model.group, model.name)
+  assert.equal(new URL(model.source).protocol, 'https:')
+  assert.match(model.photo, /^[a-f0-9]{16}$/)
+  assert.ok(existsSync('public' + modelPhoto(model)), model.name)
+  const key = [model.brand, model.name, model.kind, model.code].join('|').toLowerCase()
+  assert.ok(!seen.has(key), key)
+  seen.add(key)
+}
+for (const [query, brand] of [
+  ['แท้งค์น้ำ JRM 1,000 ลิตร', 'JRM'],
+  ['ประตู batic BWC05', 'BATHIC'],
+  ['ส้วมนั่งยอง NC102WA', 'Nasco'],
+  ['ดอกเจาะไม้ บ๊อช', 'Bosch'],
+  ['ดอกสว่านเจาะเหล็ก Bosch', 'Bosch'],
+  ['มากิต้า DHP486', 'Makita'],
+  ['กระดาษทราย เบอร์ 120', 'SUMO'],
+  ['ฝ้า เชอร่า', 'SHERA'],
+  ['โอราฬ ลอนคู่', 'โอฬาร'],
+  ['สีน้ำมัน กลิปตั้น', 'TOA Group'],
+  ['สีน้ำอะคริลิก', 'TOA Group'],
+] as const) {
+  assert.ok(
+    findModels(models, query).some((r) => r.brand === brand),
+    query,
+  )
+}
+assert.equal(findModels(models, 'JRM 100 ลิตร').length, 0)
+assert.equal(findModels(models, 'SUMO กระดาษทราย เบอร์ 12').length, 0)
+assert.ok(searchCatalog(searchRows, 'WP-255R').some((r) => r.spec === 'WP-255R'))
+assert.ok(
+  searchCatalog(searchRows, 'แผ่นอลูมิเนียม').some((r) => r.href.endsWith('/aluminium-sheet')),
+)
+console.log(
+  `Validated ${models.length} manufacturer listings, ${new Set(models.map((r) => r.photo)).size} photos`,
+)
+const piles = searchRows.filter((r) => r.href.includes('#pile'))
+assert.equal(new Set(piles.map((m) => m.spec)).size, 27)
 for (let code = 1; code <= 27; code++) {
   const sku = 'pile' + code
   assert.ok(

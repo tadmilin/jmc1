@@ -6,6 +6,7 @@ import config from '@/payload.config'
 import { getPayload } from 'payload'
 
 import { CatalogSearch } from '@/components/catalog/CatalogSearch'
+import { additionalGroups } from '@/content/catalog/reference'
 import { CategoryGrid } from '@/components/catalog/CategoryGrid'
 import { FinalCta } from '@/components/home/FinalCta'
 import StructuredData from '@/components/SEO/StructuredData'
@@ -27,7 +28,7 @@ const total = catalogItemCount()
 
 export async function generateMetadata(): Promise<Metadata> {
   const title = `วัสดุก่อสร้างและเครื่องมือช่าง ตลิ่งชัน | ${site.name}`
-  const description = `ค้นหาวัสดุก่อสร้าง ${total} รายการ ทั้งประปา ไฟฟ้า สี เคมีภัณฑ์ เหล็ก ไม้ กระเบื้อง และอุปกรณ์ก่อสร้างที่${site.address.short} เช็กสต็อกทาง LINE ${site.line.id}`
+  const description = `ค้นหาวัสดุก่อสร้าง ${total} ประเภทและรุ่นจากผู้ผลิต ทั้งประปา ไฟฟ้า สี เคมีภัณฑ์ เหล็ก ไม้ กระเบื้อง และอุปกรณ์ก่อสร้างที่${site.address.short} เช็กสต็อกทาง LINE ${site.line.id}`
   return featureMetadata('catalog', { title, description })
 }
 
@@ -112,37 +113,13 @@ export default async function CatalogPage() {
     <main id="main">
       <StructuredData data={schema} />
 
-      <section className="relative isolate bg-ink text-paper">
-        <div aria-hidden="true" className="grid-lines absolute inset-0 -z-10" />
-        <div className="container-x py-7 lg:py-12">
-          <nav aria-label="เส้นทาง" className="text-sm text-stone-300">
-            <Link href="/" className="hover:text-white">
-              หน้าแรก
-            </Link>
-            <span className="mx-2">/</span> สินค้าทั้งหมด
-          </nav>
-          <div className="mt-6 grid gap-6 lg:grid-cols-[2fr_3fr] lg:items-start lg:gap-10">
-            <div>
-              <p className="kicker text-signal-300">ร้านวัสดุก่อสร้าง · {site.address.short}</p>
-              <h1 className="mt-3 text-[clamp(2rem,4vw,3.5rem)] font-bold leading-tight tracking-tight">
-                ค้นหาวัสดุก่อสร้าง
-              </h1>
-              <p className="mt-3 text-stone-300">
-                เลือกสินค้าแล้วส่งรุ่นและจำนวนทาง LINE ให้ร้านเช็กราคาและสต็อก
-              </p>
-            </div>
-            <div className="min-w-0">
-              <CatalogSearch rows={rows} />
-              <Link
-                href="/products"
-                className="mt-4 inline-flex items-center gap-1 font-semibold text-white underline underline-offset-4"
-              >
-                ดูสินค้าและรุ่นของร้าน <ArrowUpRight size={17} />
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
+      <CatalogSearch
+        rows={rows}
+        groups={{
+          ...Object.fromEntries(catalog.map((group) => [group.slug, group.short])),
+          ...additionalGroups,
+        }}
+      />
 
       <CategoryGrid />
 

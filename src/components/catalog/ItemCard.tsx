@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import React from 'react'
 import { ArrowUpRight } from 'lucide-react'
@@ -6,11 +7,24 @@ import { LineIcon } from '@/components/site/icons'
 import { AddToQuote } from './QuoteList'
 import { catalogPath, quoteMessage, type CatalogGroup, type CatalogItem } from '@/content/catalog'
 import { lineMessageUrl } from '@/content/site'
+import models from '@/content/catalog/manufacturers.json'
+import { modelPhoto } from '@/content/catalog/producer-search'
 
 /** Catalogue item tile: the whole card links to the item page; the LINE pill asks for a price directly. */
 export function ItemCard({ group, item }: { group: CatalogGroup; item: CatalogItem }) {
+  const example = models.find((model) => model.item === item.slug)
   return (
     <article className="group relative flex h-full flex-col rounded-2xl border border-hairline bg-white p-5 transition-[border-color,box-shadow,transform] duration-500 hover:-translate-y-0.5 hover:border-stone-300 hover:shadow-[0_24px_50px_-28px_rgba(15,25,56,0.4)]">
+      {example && (
+        <Image
+          src={modelPhoto(example)}
+          width={220}
+          height={148}
+          unoptimized
+          alt={example.name}
+          className="mb-4 h-36 w-full object-contain"
+        />
+      )}
       <h3 className="text-[1.05rem] font-semibold leading-snug tracking-tight">
         <Link
           href={catalogPath(group, item)}
