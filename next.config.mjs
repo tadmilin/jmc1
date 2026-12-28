@@ -19,7 +19,7 @@ const nextConfig = {
     // keep console.error so failures (e.g. an expired Facebook token) still reach the Railway logs
     removeConsole: process.env.NODE_ENV === 'production' ? { exclude: ['error'] } : false,
   },
-  // Images configuration for PayloadCMS v3 + Vercel Blob Storage
+  // Images from Payload, the shop's media endpoint and Facebook.
   images: {
     remotePatterns: [
       // Development - PayloadCMS collections API
@@ -46,17 +46,6 @@ const nextConfig = {
             },
           ]
         : []),
-      // Vercel Blob Storage (kept for legacy media fallback)
-      {
-        protocol: 'https',
-        hostname: '**.blob.vercel-storage.com',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'blob.vercel-storage.com',
-        pathname: '/**',
-      },
       // Facebook Page photos (src/data/facebook.ts)
       {
         protocol: 'https',
@@ -85,12 +74,6 @@ const nextConfig = {
   async redirects() {
     return [
       // 301 ส่ง SEO juice จาก domain เก่า
-      {
-        source: '/:path*',
-        has: [{ type: 'host', value: 'jmc111.vercel.app' }],
-        destination: 'https://jongmeechai.com/:path*',
-        permanent: true,
-      },
       {
         source: '/:path*',
         has: [{ type: 'host', value: 'jmc1-production.up.railway.app' }],

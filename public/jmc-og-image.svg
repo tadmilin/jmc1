@@ -30,7 +30,7 @@
     <text x="200" y="180" font-family="Arial, sans-serif" font-size="28" fill="#93C5FD">คุณภาพสูง ราคาย่อมเยา</text>
     
     <!-- Website -->
-    <text x="200" y="230" font-family="Arial, sans-serif" font-size="24" fill="#DBEAFE">jmc111.vercel.app</text>
+    <text x="200" y="230" font-family="Arial, sans-serif" font-size="24" fill="#DBEAFE">jongmeechai.com</text>
     
     <!-- Product Icons -->
     <g transform="translate(700, 50)">
@@ -65,4 +65,4 @@
   <circle cx="1050" cy="150" r="80" fill="#FFFFFF" opacity="0.05"/>
   <circle cx="1100" cy="450" r="60" fill="#FFFFFF" opacity="0.05"/>
   <circle cx="150" cy="550" r="40" fill="#FFFFFF" opacity="0.1"/>
-</svg> 
+</svg>

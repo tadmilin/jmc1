@@ -64,7 +64,7 @@ export const Image: React.FC<Props> = (props) => {
     // ลำดับความสำคัญในการเลือก URL:
     // 1) url หลักจาก Payload/Storage
     // 2) ขนาดย่อยที่มี (feature > card > thumbnail)
-    // 3) prefix + filename (Vercel Blob / adapter อื่น)
+    // 3) prefix + filename
     // 4) สุดท้าย fallback เป็น serverURL + collections path (กรณี local dev)
 
     if (url) {

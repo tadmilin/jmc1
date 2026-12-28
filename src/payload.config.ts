@@ -78,7 +78,6 @@ export default buildConfig({
     url: databaseUri || fallbackUri,
     connectOptions: {
       // Railway = persistent server → higher pool is safe and improves throughput.
-      // Vercel serverless needed maxPoolSize:1 to avoid exhausting Atlas M0 (500 conn limit).
       // With Railway's single always-on instance, 5 connections is comfortable and
       // leaves headroom for future scaling (Atlas M0 limit: 500 total).
       maxPoolSize: parseInt(process.env.MONGODB_MAX_POOL_SIZE || '5'),
@@ -120,7 +119,7 @@ export default buildConfig({
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
-  // jobs disabled — no tasks defined, prevents unnecessary Vercel Cron connections
+  // No background tasks are configured.
   // jobs: { ... },
   async onInit(payload) {
     // Only seed in development

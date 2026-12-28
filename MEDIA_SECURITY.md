@@ -53,22 +53,9 @@ export async function DELETE() {
 
 ---
 
-### 3️⃣ **Vercel Blob Storage Protection**
-รูปภาพจริงเก็บอยู่ใน **Vercel Blob Storage**:
+### 3️⃣ **Cloudflare R2**
 
-```
-https://fzhrisgdjt706ftr.public.blob.vercel-storage.com/image-xxx.webp
-```
-
-**Vercel Blob Storage Features**:
-- ✅ **Read-Only URLs**: URL ที่ได้มาเป็น read-only
-- ✅ **Signed URLs**: URLs มี signature ที่ไม่สามารถ forge ได้
-- ✅ **Immutable Files**: ไฟล์ที่ upload แล้วไม่สามารถแก้ไขได้ (ต้องลบแล้ว upload ใหม่)
-- ✅ **Access Control**: ควบคุมการเข้าถึงผ่าน Vercel API keys
-
-**ผลลัพธ์**:
-- ไม่สามารถแก้ไขไฟล์ที่อยู่ใน Blob Storage ได้โดยตรง
-- ต้องมี Vercel API token ถึงจะลบหรือ upload ใหม่ได้
+ไฟล์ของร้านอยู่ในบักเก็ตส่วนตัวใต้ `jmc/` เว็บอ่านไฟล์ผ่าน `/api/media/file/<filename>` โดยใช้สิทธิ์ฝั่งเซิร์ฟเวอร์ของ Railway ที่กำหนดไว้ใน `src/app/api/media/file/[filename]/route.ts` ลิงก์นี้ส่งไฟล์ให้ผู้เข้าชมโดยตรง ควรเก็บ URL เดิมของรูปสินค้าและเอกสารไว้เมื่อย้ายระบบ
 
 ---
 
@@ -94,7 +81,7 @@ https://fzhrisgdjt706ftr.public.blob.vercel-storage.com/image-xxx.webp
 {
   _id: "...",
   filename: "hero-image.webp",
-  url: "https://blob.storage.com/...",
+  url: "/api/media/file/hero-image.webp",
   alt: "Hero Image",
   // ... metadata อื่นๆ
 }
@@ -162,7 +149,7 @@ curl http://yoursite.com/api/media?limit=100
 curl http://yoursite.com/api/media/file/hero-image.webp
 ```
 
-**ผลลัพธ์**: ✅ `307 Redirect` ไปยัง Blob Storage URL และได้รูปภาพ
+เมื่อพบไฟล์ เว็บส่งข้อมูลรูปภาพกลับโดยตรง
 
 ---
 
@@ -176,7 +163,7 @@ curl http://yoursite.com/api/media/file/hero-image.webp
 | ลบรูป (DELETE) | ❌ ไม่ได้ | ไม่มี DELETE method |
 | เข้า Admin Panel | ❌ ไม่ได้ | ต้อง login ด้วย Admin account |
 | Query metadata | ❌ ไม่ได้ | ต้องมี session authentication |
-| แก้ไขไฟล์ใน Blob | ❌ ไม่ได้ | Blob Storage เป็น immutable |
+| อ่านไฟล์สื่อ | ผ่าน GET | เส้นทางนี้อ่านไฟล์จาก R2 |
 
 ---
 
@@ -230,7 +217,7 @@ const signedUrl = generateSignedUrl(filename, {
 - ✅ PayloadCMS Access Control (authenticated only)
 - ✅ HTTP Methods restricted to GET only
 - ✅ No public upload endpoints
-- ✅ Files stored in Vercel Blob Storage (immutable)
+- ✅ Media served from the private Cloudflare R2 bucket
 - ✅ Database credentials protected
 - ✅ Admin Panel requires authentication
 - ✅ No API keys exposed in client code
@@ -245,7 +232,7 @@ const signedUrl = generateSignedUrl(filename, {
 ### Test 1: ทดสอบ GET (ควรสำเร็จ)
 ```bash
 curl -I http://localhost:3000/api/media/file/test.jpg
-# Expected: 307 Redirect to Blob Storage
+# The response contains the file from R2
 ```
 
 ### Test 2: ทดสอบ POST (ควรล้มเหลว)

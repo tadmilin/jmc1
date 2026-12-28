@@ -29,7 +29,6 @@ export async function GET(_request: NextRequest) {
         nodeEnv: process.env.NODE_ENV,
         serverUrl: process.env.NEXT_PUBLIC_SERVER_URL,
         payloadSecret: !!process.env.PAYLOAD_SECRET,
-        vercelUrl: process.env.VERCEL_URL,
       },
     }
 
@@ -46,4 +45,4 @@ export async function GET(_request: NextRequest) {
       { status: 500 }
     )
   }
-} 
+}

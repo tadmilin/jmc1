@@ -100,19 +100,19 @@ fetch('/api/categories')  // ← ทำงานได้แล้ว
 
 #### **External Access (ควรถูกบล็อก):**
 ```bash
-curl https://jmc111.vercel.app/api/admin-status
+curl https://jongmeechai.com/api/admin-status
 # Response: 404 Not Found
 
-curl https://jmc111.vercel.app/api/health  
+curl https://jongmeechai.com/api/health
 # Response: 404 Not Found
 ```
 
 #### **Website Access (ควรทำงาน):**
 ```bash
-curl https://jmc111.vercel.app/api/products
+curl https://jongmeechai.com/api/products
 # Response: 200 OK + product data
 
-curl https://jmc111.vercel.app/api/categories
+curl https://jongmeechai.com/api/categories
 # Response: 200 OK + category data
 ```
 

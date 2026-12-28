@@ -12,11 +12,6 @@ export const getServerSideURL = () => {
     return `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`
   }
 
-  // Vercel — kept for backward compatibility during migration
-  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
-    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-  }
-
   return url || 'http://localhost:3000'
 }
 
@@ -31,10 +26,6 @@ export const getClientSideURL = () => {
 
   if (process.env.RAILWAY_PUBLIC_DOMAIN) {
     return `https://${process.env.RAILWAY_PUBLIC_DOMAIN}`
-  }
-
-  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
-    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
   }
 
   return process.env.NEXT_PUBLIC_SERVER_URL || ''

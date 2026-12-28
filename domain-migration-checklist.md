@@ -4,7 +4,7 @@
 
 ### 1. 🌐 Environment Variables ที่ต้องอัปเดต:
 ```bash
-# ใน Vercel Dashboard > Settings > Environment Variables
+# ใน Railway > Service > Variables
 NEXT_PUBLIC_SERVER_URL="https://your-new-domain.com"
 ```
 
@@ -13,8 +13,7 @@ NEXT_PUBLIC_SERVER_URL="https://your-new-domain.com"
 #### A. `src/middleware.ts` (บรรทัด 17-18):
 ```typescript
 const allowedOrigins = [
-  'https://your-new-domain.com',  // เปลี่ยนจาก jmc111.vercel.app
-  'https://jmc111-git-main-tadmilins-projects.vercel.app', // เก็บไว้สำหรับ staging
+  'https://your-new-domain.com',
 ]
 ```
 
@@ -22,7 +21,7 @@ const allowedOrigins = [
 ```javascript
 {
   protocol: 'https',
-  hostname: 'your-new-domain.com',  // เปลี่ยนจาก jmc111.vercel.app
+  hostname: 'your-new-domain.com',
   port: '',
   pathname: '/api/media/**',
 },
@@ -43,8 +42,8 @@ Sitemap: https://your-new-domain.com/posts-sitemap.xml
 src.includes('your-new-domain.com/api/media/file/') ||
 ```
 
-### 3. 🔧 Vercel Configuration:
-1. เพิ่มโดเมนใหม่ใน Vercel Dashboard
+### 3. 🔧 Railway:
+1. เพิ่มโดเมนใหม่ใน Railway > Service > Settings > Networking
 2. ตั้งค่า DNS records
 3. ตรวจสอบ SSL certificate
 4. อัปเดต environment variables
@@ -78,6 +77,6 @@ curl https://your-new-domain.com/robots.txt
 
 ## 📞 ติดต่อ Support:
 หากมีปัญหาในการย้ายโดเมน สามารถตรวจสอบได้ที่:
-- Vercel Dashboard Logs
+- Railway Deploy Logs
 - `/admin/debug` page
 - `/api/health` endpoint 
