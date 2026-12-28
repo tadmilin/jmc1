@@ -15,7 +15,7 @@ import PageClient from './page.client'
 import { LivePreviewListener } from '@/components/LivePreviewListener'
 import StructuredData from '@/components/SEO/StructuredData'
 import { generatePageSchemas } from '@/utils/contact-about-schema'
-import { downloads, isAboutPlaceholder, ShopPageIntro } from './ShopPageIntro'
+import { downloads, publishedAboutBlocks, ShopPageIntro } from './ShopPageIntro'
 
 export const dynamicParams = true
 
@@ -73,7 +73,7 @@ export default async function Page({ params: paramsPromise }: Args) {
   const showIntro =
     (slug === 'aboutus' || slug === 'catalogs') &&
     (hero.type === 'none' || (hero.type === 'lowImpact' && !hero.richText))
-  const placeholder = !draft && slug === 'aboutus' && isAboutPlaceholder(layout ?? [])
+  const blocks = !draft && slug === 'aboutus' ? publishedAboutBlocks(layout ?? []) : layout
   const pageTitle = (meta?.title || (typeof title === 'string' ? title : '')) ?? ''
 
   const pageSchemas =
@@ -95,7 +95,7 @@ export default async function Page({ params: paramsPromise }: Args) {
 
       {showIntro && <ShopPageIntro slug={slug} />}
       <RenderHero {...hero} pageTitle={pageTitle} />
-      {!placeholder && <RenderBlocks blocks={layout} />}
+      <RenderBlocks blocks={blocks} />
     </main>
   )
 }

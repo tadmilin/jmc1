@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { load } from 'cheerio'
-import { isAboutPlaceholder } from '../src/app/(frontend)/[slug]/ShopPageIntro'
+import { publishedAboutBlocks } from '../src/app/(frontend)/[slug]/ShopPageIntro'
 import { serviceAreas } from '../src/content/areas'
 import { catalog, catalogEntries, catalogPath } from '../src/content/catalog'
 import { nearbyFaq } from '../src/content/faq'
@@ -118,10 +118,11 @@ const about = (text: string, enableLink = false): Page['layout'] => [
   },
 ]
 const sample = 'ข้อความทำ SEO'
-assert.ok(isAboutPlaceholder(about(sample)))
-assert.ok(!isAboutPlaceholder(about(sample + ' เพิ่มเติม')))
-assert.ok(!isAboutPlaceholder(about(sample, true)))
-assert.ok(!isAboutPlaceholder([...about(sample), ...about('ร้าน')]))
+const code = { blockType: 'code' as const, code: '<div></div>' }
+const edited = [...about(sample + ' เพิ่มเติม'), ...about(sample, true), ...about('ร้าน')]
+assert.deepEqual(publishedAboutBlocks(about(sample)), [])
+assert.deepEqual(publishedAboutBlocks([...about(sample), code]), [code])
+assert.deepEqual(publishedAboutBlocks([code, ...about(sample), ...edited]), [code, ...edited])
 console.log(
   paths.size,
   'pages OK: headings, metadata, sharing, links, local FAQ and CMS placeholder',

@@ -11,10 +11,8 @@ export const downloads = {
 }
 
 // Match only the original one-line CMS placeholder. Keep editor drafts and real blocks intact.
-export function isAboutPlaceholder(layout: Page['layout']) {
-  const block = layout[0]
-  if (layout.length !== 1 || block?.blockType !== 'content' || block.columns?.length !== 1)
-    return false
+function isAboutPlaceholder(block: Page['layout'][number]) {
+  if (block.blockType !== 'content' || block.columns?.length !== 1) return false
   const column = block.columns[0]
   const nodes = column?.richText?.root.children
   if (column?.enableLink || nodes?.length !== 1 || nodes[0]?.type !== 'paragraph') return false
@@ -25,6 +23,10 @@ export function isAboutPlaceholder(layout: Page['layout']) {
     children[0]?.type === 'text' &&
     children[0].text?.trim() === 'ข้อความทำ SEO'
   )
+}
+
+export function publishedAboutBlocks(layout: Page['layout']) {
+  return layout.filter((block) => !isAboutPlaceholder(block))
 }
 
 export function ShopPageIntro({ slug }: { slug: 'aboutus' | 'catalogs' }) {
