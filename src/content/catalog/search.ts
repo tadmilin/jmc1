@@ -16,6 +16,7 @@ export function normalize(text: string) {
     .replace(/ดอส/g, 'dos')
     .replace(/เอสซีจี|ตราช้าง/g, 'scg')
     .replace(/ทีโอเอ/g, 'toa')
+    .replace(/ทีพีไอ/g, 'tpi')
     .replace(/jem|เจอาร์เอ็ม/g, 'jrm')
     .replace(/ถังเก็บน้ำ/g, 'ถังน้ำ')
     .replace(/batic|บาธติค|บาธทิค/g, 'bathic')

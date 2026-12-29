@@ -204,7 +204,7 @@ export default async function CatalogGroupPage({ params }: Args) {
               prefetch={false}
               className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-signal"
             >
-              ค้นทุกรหัสในหมวดนี้
+              ดูสินค้าทั้งหมดในหมวดนี้
             </Link>
             {group.subgroups.map((s) => (
               <a

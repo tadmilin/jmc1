@@ -68,7 +68,7 @@ The "how ordering works" steps section was removed from home on owner request (2
 
 ## Brand wall
 
-"แบรนด์ที่เรามีจำหน่าย" — the brands the shop sells, the same big names Thai Watsadu carries. The list lives in `src/content/brands.ts`; each entry is a name plus an optional logo file in `public/brands/`. Logos come from official or Wikimedia sources or from the five already in CMS media (TPI, Sanwa, ปูนจิงโจ้, TOA, Denzo); an entry without a logo renders as a clean text wordmark tile. Wording is nominative ("แบรนด์ที่เรามีจำหน่าย"), never implying partnership beyond the TOA Color World dealership.
+"แบรนด์ที่เรามีจำหน่าย" — the brands the shop sells. The list lives in `src/content/brands.ts`; each entry is a name plus an optional logo file in `public/brands/`. Logos come from official or Wikimedia sources or from the five already in CMS media (TPI, Sanwa, ปูนจิงโจ้, TOA, Denzo); an entry without a logo renders as a clean text wordmark tile. Wording is nominative ("แบรนด์ที่เรามีจำหน่าย"), never implying partnership beyond the TOA Color World dealership.
 
 ## Local SEO
 
@@ -85,7 +85,7 @@ Target the same zone as the shop's Google Maps pin: ตลิ่งชัน and
 
 ## Material catalogue
 
-Owner request (2026-10-04): show every construction material a big-box store carries (Thai Watsadu / Global House range), without the owner having to list products, so product searches land on this site; each product gets a good-looking detail page that ends in LINE or a call. Scope: construction materials only — structure, roofing, walls/ceilings, doors/windows, tiles, paint and chemicals, plumbing, bathroom, every electrical installation part, tools and fasteners. Excluded: appliances, garden/agriculture, kitchenware, IT/network gear (network switches, PoE).
+Owner request (2026-10-04): show every construction material a big-box store carries, without the owner having to list products, so product searches land on this site; each product gets a good-looking detail page that ends in LINE or a call. Scope: construction materials only — structure, roofing, walls/ceilings, doors/windows, tiles, paint and chemicals, plumbing, bathroom, every electrical installation part, tools and fasteners. Excluded: appliances, garden/agriculture, kitchenware, IT/network gear (network switches, PoE).
 
 - Data: `src/content/catalog/` — one file per group (14 groups, ~300 items), types in `types.ts`, helpers and FAQ generators in `index.ts`. Rows are product types with common sizes and the shop's own descriptions, uses and tips — never copied from another store. `brands` are makes the shop can order; stock and price are confirmed on LINE. No prices are published.
 - Pages: `/catalog` (search + group tiles), `/catalog/[group]` (subgroups, brand chips, item cards, group FAQ), `/catalog/[group]/[item]` (description, spec chips, spec sheet, uses, tips, other names, how to order, item FAQ, related items). All static (`dynamicParams = false`).

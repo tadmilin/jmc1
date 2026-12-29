@@ -28,7 +28,7 @@ export function CatalogSearch({ rows, groups }: { rows: SearchRow[]; groups: Gro
       const page = Number(params.get('page'))
       setFilters({
         group: Object.hasOwn(groups, group) ? group : '',
-        kind: kind === 'P' || kind === 'I' ? kind : '',
+        kind: kind === 'product' || kind === 'variant' ? kind : '',
         view: params.get('view') === 'all' ? 'all' : '',
         page: Number.isSafeInteger(page) && page > 0 ? page : 1,
       })
@@ -99,7 +99,7 @@ export function CatalogSearch({ rows, groups }: { rows: SearchRow[]; groups: Gro
                       if (e.key === 'Escape') updateQuery('')
                     }}
                     maxLength={120}
-                    placeholder="ค้นหาสินค้า รุ่น ขนาด หรือรหัส"
+                    placeholder="ค้นหาสินค้า ยี่ห้อ รุ่น หรือขนาด"
                     autoComplete="off"
                     className="h-14 w-full rounded-xl border border-hairline bg-white pl-14 pr-14 text-base text-ink placeholder:text-stone-500 focus:outline-none focus:ring-4 focus:ring-signal-300 sm:h-16 [&::-webkit-search-cancel-button]:hidden"
                   />

@@ -67,6 +67,12 @@ const selected = [
   { id: '#pile11', name: 'เสาเข็ม pile11', quantity: '' },
 ]
 assert.deepEqual(readSelection('broken'), [])
+assert.deepEqual(
+  readSelection(
+    JSON.stringify([{ id: 'ref/P123', name: 'ปูน M200 · รหัสเทียบ P123', quantity: '3' }]),
+  ),
+  [{ id: 'saved/0', name: 'ปูน M200', quantity: '3' }],
+)
 assert.deepEqual(readSelection(JSON.stringify([{}, null, ...selected])), selected)
 assert.ok(formatRequest(selected).includes('1. เหล็ก × 15 เส้น\n2. เสาเข็ม pile11\n'))
 assert.equal(new Set(catalog.map((group) => group.slug)).size, catalog.length)

@@ -19,7 +19,7 @@ export function GET(request: Request) {
   const page = Number(params.get('page') ?? '1')
   if (
     !groups.has(group) ||
-    !['', 'I', 'P'].includes(kind) ||
+    !['', 'product', 'variant'].includes(kind) ||
     query.length > 120 ||
     !Number.isSafeInteger(page) ||
     page < 1

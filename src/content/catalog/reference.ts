@@ -1,10 +1,17 @@
 export type Reference = {
-  code: string
+  id: number
   group: string
   name: string
   hint?: boolean
   inactive?: boolean
   photo?: string
+  source?: string
+  sku?: string
+}
+
+export type ReferenceSnapshot = Omit<Reference, 'source' | 'sku'> & {
+  kind: 'product' | 'variant'
+  terms: string
 }
 
 export type ReferencePage = {

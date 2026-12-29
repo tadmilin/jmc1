@@ -1,59 +1,59 @@
 import assert from 'node:assert/strict'
-import { createReadStream, existsSync, readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { createReadStream, existsSync } from 'node:fs'
 import { createInterface } from 'node:readline'
 import { DatabaseSync } from 'node:sqlite'
 import { createGunzip } from 'node:zlib'
 
 import { GET } from '../src/app/api/public/catalog/route'
-import { referencePageSize, type Reference } from '../src/content/catalog/reference'
+import { referencePageSize, type ReferenceSnapshot } from '../src/content/catalog/reference'
+import matches from '../src/content/catalog/reference-models.json'
 import { searchReferences } from '../src/content/catalog/reference-db'
 
 const db = new DatabaseSync('.catalog-data/reference.sqlite', { readOnly: true })
-const indexed = db.prepare('SELECT code FROM entries').all() as { code: string }[]
-const keys = new Set(indexed.map(({ code }) => code))
-const totals = { P: 0, I: 0, photo: 0, inactive: 0, hint: 0, codeOnly: 0 }
-const source = process.argv[2]
-const expected = new Set<string>()
-
-if (source) {
-  for (const file of readdirSync(source).filter((f) => /^osh-(items|products)\d*\.xml$/.test(f))) {
-    const xml = readFileSync(join(source, file), 'utf8')
-    for (const m of xml.matchAll(
-      /<loc>https:\/\/www\.onestockhome\.com\/th\/(items|products)\/(\d+)\//g,
-    )) {
-      expected.add((m[1] === 'products' ? 'P' : 'I') + m[2])
-    }
-  }
-  assert.equal(expected.size, keys.size)
-}
-
+const columns = db.prepare('PRAGMA table_info(entries)').all() as { name: string }[]
+assert.deepEqual(
+  columns.map((r) => r.name),
+  ['id', 'bucket', 'kind', 'title', 'flags', 'photo', 'words', 'sku', 'source'],
+)
+const indexed = db.prepare('SELECT id FROM entries').all() as { id: number }[]
+const keys = new Set(indexed.map((r) => r.id))
+const totals = { product: 0, variant: 0, photo: 0, inactive: 0, hint: 0 }
+const allowed = new Set(['id', 'kind', 'group', 'name', 'terms', 'photo', 'hint', 'inactive'])
 const input = createInterface({
   input: createReadStream('src/content/catalog/references.jsonl.gz').pipe(createGunzip()),
   crlfDelay: Infinity,
 })
 for await (const line of input) {
-  const row: Reference = JSON.parse(line)
-  const { code, name, photo } = row
-  assert(keys.delete(code), code)
-  if (source) assert(expected.delete(code), code)
-  if (code.startsWith('P')) totals.P++
-  else totals.I++
-  if (photo) {
-    assert(existsSync('public/images/manufacturers/' + photo + '.webp'), code)
+  const row: ReferenceSnapshot = JSON.parse(line)
+  assert(
+    Object.keys(row).every((k) => allowed.has(k)),
+    String(row.id),
+  )
+  assert(Number.isSafeInteger(row.id) && keys.delete(row.id))
+  assert(!/https?:|\d+_l\.(?:webp|jpe?g|png|jfif)\b/i.test(line))
+  assert(!/ราคา|฿|ส่งฟรี|แถม|โปรโมชั่น|\d\s*บาท/i.test(row.name), row.name)
+  totals[row.kind]++
+  if (row.photo) {
+    assert(existsSync('public/images/manufacturers/' + row.photo + '.webp'))
     totals.photo++
   }
   if (row.inactive) totals.inactive++
   if (row.hint) totals.hint++
-  if (!name) totals.codeOnly++
-  assert(!/ราคา|฿|ส่งฟรี|แถม|โปรโมชั่น|\d\s*บาท|https?:/i.test(name), code + ' ' + name)
 }
 assert.equal(keys.size, 0)
-assert.equal(expected.size, 0)
+const model = db.prepare('SELECT title,sku,source,bucket,flags FROM entries WHERE id=?')
+for (const [id, m] of Object.entries(matches)) {
+  const row = model.get(Number(id)) as Record<string, unknown>
+  assert.equal(row.title, m.name)
+  assert.equal(row.sku, m.sku)
+  assert.equal(row.source, m.source)
+  assert.equal(row.bucket, m.group)
+  assert.equal(row.flags, 0)
+}
 db.close()
 
 const find = (q = '', group = '', kind = '', page = 1) => searchReferences(q, group, kind, page)
-for (const kind of ['P', 'I'] as const) {
+for (const kind of ['product', 'variant'] as const) {
   const first = find('', '', kind)
   assert.equal(first.total, totals[kind])
   assert.equal(first.rows.length, referencePageSize)
@@ -62,10 +62,12 @@ for (const kind of ['P', 'I'] as const) {
     Math.ceil(first.total / referencePageSize),
   )
 }
-assert.equal(find().total, totals.I + totals.P)
-assert.equal(find('P98334233').rows[0]?.code, 'P98334233')
-assert.match(find('I-22756483').rows[0]!.name, /กระเบื้อง/)
-assert(find('8852404045642').rows.some((r) => r.code === 'I22756483'))
+assert.equal(find().total, totals.product + totals.variant)
+assert(find('ปูน TPI').total > 0)
+assert(!find('cordless m8100b').rows.some((r) => r.sku === 'M8100B'))
+assert(find('เลื่อยจิ๊กซอว์ M4301B').rows.some((r) => r.sku === 'M4301B'))
+assert.equal(find('ปูนฉาบ ทีพีไอ M200', 'cement').rows[0]?.sku, 'M200')
+assert(find('8852404045642').rows.some((r) => r.name.includes('8852404045642')))
 assert(find('JRM 1,000 ลิตร', 'plumbing').total > 0)
 assert(find('ส้วมนั่งยอง', 'bathroom').total > 0)
 assert(find('Makita', 'tools').total > 0)
@@ -81,5 +83,12 @@ for (const suffix of [
 ]) {
   assert.equal(GET(new Request('https://jmc.test/api/public/catalog' + suffix)).status, 400)
 }
-assert.equal(GET(new Request('https://jmc.test/api/public/catalog?q=Bosch')).status, 200)
-console.log('Compared all reference codes and checked search', totals)
+const response = GET(new Request('https://jmc.test/api/public/catalog?q=Bosch'))
+assert.equal(response.status, 200)
+const result = await response.json()
+assert(result.rows.length > 0)
+for (const row of result.rows) {
+  assert(Number.isSafeInteger(row.id))
+  assert(!('code' in row || 'images' in row || 'sample' in row || 'terms' in row))
+}
+console.log('Validated catalogue entries and search', totals)

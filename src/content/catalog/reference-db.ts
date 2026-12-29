@@ -25,20 +25,8 @@ export function searchReferences(
     where.push('kind=?')
     params.push(kind)
   }
-  const code = /^([pi])[- ]?(\d+)$/i.exec(query)
-  const numeric =
-    /^\d{6,9}$/.test(query) &&
-    db.prepare('SELECT 1 FROM entries WHERE code IN (?,?)').get('P' + query, 'I' + query)
   let from = 'entries'
-  if (code || numeric) {
-    if (code) {
-      where.push('code=?')
-      params.push(code[1]!.toUpperCase() + code[2])
-    } else {
-      where.push('code IN (?,?)')
-      params.push('P' + query, 'I' + query)
-    }
-  } else if (query) {
+  if (query) {
     const terms = [...new Set(normalize(query).split(/\s+/).map(referenceText).filter(Boolean))]
     if (!terms.length) return { rows: [], total: 0, page: 1 }
     const long = terms.filter((w) => w.length >= 3)
@@ -59,25 +47,28 @@ export function searchReferences(
   const current = Math.min(page, Math.max(1, Math.ceil(total / referencePageSize)))
   const rows = db
     .prepare(
-      'SELECT code,bucket AS "group",title AS name,photo,flags' +
+      'SELECT id,bucket AS "group",title AS name,photo,sku,source,flags' +
         clause +
         ' ORDER BY entries.rowid LIMIT ? OFFSET ?',
     )
     .all(...params, referencePageSize, (current - 1) * referencePageSize) as {
-    code: string
+    id: number
     group: string
     name: string
     photo: string | null
+    sku: string | null
+    source: string | null
     flags: number
   }[]
   return {
     total,
     page: current,
-    rows: rows.map(({ flags, photo, ...row }) => ({
+    rows: rows.map(({ flags, photo, sku, source, ...row }) => ({
       ...row,
       hint: !!(flags & 1),
       inactive: !!(flags & 2),
       ...(photo ? { photo } : {}),
+      ...(source && sku ? { source, sku } : {}),
     })),
   }
 }

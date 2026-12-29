@@ -39,7 +39,10 @@ export function QuoteList({ children }: { children: ReactNode }) {
   const fallback = useRef<HTMLTextAreaElement>(null)
   useEffect(() => {
     try {
-      setItems(readSelection(sessionStorage.getItem(storageKey)))
+      const saved = sessionStorage.getItem(storageKey)
+      const restored = readSelection(saved)
+      setItems(restored)
+      if (saved?.includes('"ref/')) sessionStorage.setItem(storageKey, JSON.stringify(restored))
     } catch {
       /* Private browsing can block storage. */
     }

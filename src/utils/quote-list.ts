@@ -5,12 +5,21 @@ export function readSelection(saved: string | null): Selection[] {
   try {
     const value: unknown = JSON.parse(saved)
     if (!Array.isArray(value)) return []
-    return value.filter(
+    const items: Selection[] = value.filter(
       (row) =>
         row &&
         typeof row.id === 'string' &&
         typeof row.name === 'string' &&
         typeof row.quantity === 'string',
+    )
+    return items.map((item, index) =>
+      item.id.startsWith('ref/')
+        ? {
+            id: 'saved/' + index,
+            name: item.name.replace(/ · รหัสเทียบ [PI]\d+$/, ''),
+            quantity: item.quantity,
+          }
+        : item,
     )
   } catch {
     return []

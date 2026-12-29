@@ -94,7 +94,7 @@ export function ReferenceList({
             aria-pressed={show}
             onClick={() => change({ view: 'all' })}
           >
-            {group || kind ? 'รหัสที่กรอง' : 'ค้นทุกรหัส'}{' '}
+            {group || kind ? 'รายการที่กรอง' : 'สินค้าทั้งหมด'}{' '}
             <span className="tabular-nums">{result ? count(result.total) : ''}</span>
           </button>
         </div>
@@ -109,8 +109,7 @@ export function ReferenceList({
                 เทียบรุ่นและขนาดสินค้า
               </h2>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-stone-600">
-                รหัสอ้างอิงจาก OneStockHome อาจมีรุ่นซ้ำกันระหว่างสองชุด ให้ร้านเช็กรุ่น ราคา
-                และสต็อกก่อนสั่ง
+                เลือกรุ่นและขนาดที่ต้องการ แล้วสอบถามราคาและสต็อกกับร้าน
               </p>
             </div>
             <div className="flex w-full flex-wrap gap-2 sm:w-auto">
@@ -128,14 +127,14 @@ export function ReferenceList({
                 ))}
               </select>
               <select
-                aria-label="ประเภทของรหัส"
+                aria-label="ประเภทรายการ"
                 value={kind}
                 onChange={(e) => change({ view: 'all', kind: e.target.value, page: 1 })}
                 className="h-11 max-w-full rounded-lg border border-hairline bg-white px-2 text-sm font-medium"
               >
-                <option value="">ทุกรหัส</option>
-                <option value="P">สินค้าหลัก (P)</option>
-                <option value="I">รุ่นและขนาด (I)</option>
+                <option value="">ทุกรายการ</option>
+                <option value="product">สินค้าหลัก</option>
+                <option value="variant">รุ่นและขนาด</option>
               </select>
             </div>
           </div>
@@ -152,12 +151,12 @@ export function ReferenceList({
             </div>
           ) : !result ? (
             <p role="status" className="py-6">
-              กำลังค้นหารหัสสินค้า…
+              กำลังค้นหาสินค้า…
             </p>
           ) : !result.total ? (
             <div className="py-6">
               <p role="status" className="break-words">
-                ไม่พบรหัสที่ตรงกับ &ldquo;{query}&rdquo; ลองเปลี่ยนคำค้นหรือเลือกทุกหมวด
+                ไม่พบสินค้าที่ตรงกับ &ldquo;{query}&rdquo; ลองเปลี่ยนคำค้นหรือเลือกทุกหมวด
               </p>
               <a
                 href={lineMessageUrl('หาสินค้า ' + query)}
@@ -173,21 +172,17 @@ export function ReferenceList({
               <p className="my-3 text-sm text-stone-600" role="status">
                 แสดง {count((current - 1) * referencePageSize + 1)}–
                 {count((current - 1) * referencePageSize + result.rows.length)} จาก{' '}
-                {count(result.total)} รหัส
+                {count(result.total)} รายการ
               </p>
               <ul className="divide-y divide-hairline rounded-xl border border-hairline bg-white">
                 {result.rows.map((row) => {
-                  const title = row.name || 'รหัสอ้างอิงที่ยังระบุสินค้าไม่ได้'
-                  const label = [
-                    row.hint ? 'โปรดตรวจรุ่นก่อนเสนอราคา' : '',
-                    row.name,
-                    'รหัสเทียบ ' + row.code,
-                  ]
+                  const title = row.name || 'รอตรวจสอบชื่อสินค้า'
+                  const label = [row.hint ? 'โปรดตรวจรุ่นก่อนเสนอราคา' : '', row.name]
                     .filter(Boolean)
                     .join(' · ')
                   return (
                     <li
-                      key={row.code}
+                      key={row.id}
                       className="grid items-center gap-3 px-3 py-4 sm:grid-cols-[1fr_auto] sm:px-5"
                     >
                       <div className="flex min-w-0 items-center gap-3 sm:gap-4">
@@ -203,7 +198,6 @@ export function ReferenceList({
                         )}
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-stone-600">
-                            <span className="font-mono font-semibold text-signal">{row.code}</span>
                             {groups[row.group]}
                           </div>
                           <h3 className="mt-1 break-words text-sm font-semibold leading-6 text-ink sm:text-base">
@@ -211,19 +205,19 @@ export function ReferenceList({
                           </h3>
                           {row.hint && row.name && (
                             <p className="mt-1 text-xs text-stone-600">
-                              ข้อมูลจากรหัสอ้างอิง โปรดยืนยันชื่อและขนาด
+                              โปรดยืนยันชื่อรุ่นและขนาดกับร้าน
                             </p>
                           )}
                           {row.inactive && (
                             <p className="mt-1 text-sm font-semibold text-amber-800">
-                              ต้นทางระบุว่ายกเลิกแล้ว
+                              สอบถามรุ่นทดแทนกับร้าน
                             </p>
                           )}
                         </div>
                       </div>
                       {row.name && (
                         <div className="flex gap-2 sm:items-center sm:gap-3 max-sm:[&>*]:flex-1">
-                          {!row.inactive && <AddToQuote id={'ref/' + row.code} name={label} />}
+                          {!row.inactive && <AddToQuote id={'item/' + row.id} name={label} />}
                           <a
                             className="inline-flex min-h-10 items-center justify-center rounded-lg bg-line/10 px-2 text-sm font-semibold text-[#07652e] hover:bg-line/20"
                             aria-label={(row.inactive ? 'ถามรุ่นทดแทน ' : 'ถามราคา ') + label}
@@ -244,7 +238,7 @@ export function ReferenceList({
               </ul>
               {pages > 1 && (
                 <nav
-                  aria-label="หน้ารายการอ้างอิง"
+                  aria-label="หน้ารายการสินค้า"
                   className="mt-5 flex flex-wrap items-center justify-center gap-2 text-sm"
                 >
                   <button
