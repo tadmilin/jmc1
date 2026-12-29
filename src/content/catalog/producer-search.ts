@@ -12,7 +12,7 @@ export type ProducerModel = {
   litres?: number[]
 }
 
-export function modelPhoto(model: ProducerModel) {
+export function modelPhoto(model: Pick<ProducerModel, 'photo'>) {
   return '/images/manufacturers/' + model.photo + '.webp'
 }
 

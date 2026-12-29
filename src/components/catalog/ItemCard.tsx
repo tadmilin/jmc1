@@ -7,24 +7,26 @@ import { LineIcon } from '@/components/site/icons'
 import { AddToQuote } from './QuoteList'
 import { catalogPath, quoteMessage, type CatalogGroup, type CatalogItem } from '@/content/catalog'
 import { lineMessageUrl } from '@/content/site'
-import models from '@/content/catalog/manufacturers.json'
-import { modelPhoto } from '@/content/catalog/producer-search'
+import { itemImage } from '@/content/catalog/illustrations'
 
 /** Catalogue item tile: the whole card links to the item page; the LINE pill asks for a price directly. */
 export function ItemCard({ group, item }: { group: CatalogGroup; item: CatalogItem }) {
-  const example = models.find((model) => model.item === item.slug)
+  const example = itemImage(item)
   return (
     <article className="group relative flex h-full flex-col rounded-2xl border border-hairline bg-white p-5 transition-[border-color,box-shadow,transform] duration-500 hover:-translate-y-0.5 hover:border-stone-300 hover:shadow-[0_24px_50px_-28px_rgba(15,25,56,0.4)]">
-      {example && (
+      <div className="mb-4 flex h-44 flex-col items-center justify-center overflow-hidden rounded-xl bg-white">
         <Image
-          src={modelPhoto(example)}
-          width={220}
-          height={148}
+          src={example.src}
+          width={260}
+          height={168}
           unoptimized
-          alt={example.name}
-          className="mb-4 h-36 w-full object-contain"
+          alt={example.alt}
+          className="min-h-0 w-full flex-1 object-contain p-2 transition-transform duration-300 motion-safe:group-hover:scale-105"
         />
-      )}
+        {example.categoryOnly && (
+          <span className="text-xs text-stone-600">{example.credit}</span>
+        )}
+      </div>
       <h3 className="text-[1.05rem] font-semibold leading-snug tracking-tight">
         <Link
           href={catalogPath(group, item)}

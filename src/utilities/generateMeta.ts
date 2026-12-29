@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import type { Category, Media, Page, Post, Product } from '../payload-types'
 
 import { site } from '@/content/site'
+import { steelExample } from '@/content/catalog/steel-example'
 import { absoluteMediaUrl, productSummary, truncateText } from '@/utils/seo'
 import { getServerSideURL } from './getURL'
 
@@ -65,9 +66,12 @@ function buildDescription(doc: Doc | null, pageType: PageType): string {
 
   switch (pageType) {
     case 'product': {
-      const summary = productSummary(doc as Product)
+      const summary = productSummary(doc as Product).replace(
+        /^💡\s*ราคาพิเศษ\s*สอบถามได้\s*โทร\s*[\d-]+\s*(คุณลักษณะสำคัญ\s*)?/,
+        '',
+      )
       return summary
-        ? `${truncateText(summary, 110)} ${site.name} ${site.address.short} ${contactTail}`
+        ? `${truncateText(summary.startsWith(name) ? summary : name + ' · ' + summary, 120)} ${site.name} ${site.address.short} ${contactTail}`
         : `${name} จาก${site.name} ร้านวัสดุก่อสร้าง${site.address.short} ส่งถึงหน้างานรอบตลิ่งชัน ${contactTail}`
     }
     case 'category': {
@@ -111,6 +115,8 @@ function buildImage(doc: Doc | null, pageType: PageType, baseUrl: string) {
       }
     }
   }
+  const sample = pageType === 'product' && doc?.title && steelExample(doc.title)
+  if (sample) return { url: baseUrl + sample, alt: 'ภาพตัวอย่างรูปทรง ' + docTitle(doc) }
   return { url: `${baseUrl}${site.seo.ogImage}`, width: 1200, height: 630, alt: site.seo.title }
 }
 

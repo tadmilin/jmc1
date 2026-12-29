@@ -9,9 +9,10 @@ import { BrandChips } from '@/components/catalog/BrandChips'
 import { GroupIcon } from '@/components/catalog/GroupIcon'
 import { ItemCard } from '@/components/catalog/ItemCard'
 import { ProducerGallery } from '@/components/catalog/ProducerGallery'
+import { CementBrands } from '@/components/catalog/CategoryGrid'
 import models from '@/content/catalog/manufacturers.json'
 import { QuoteActions } from '@/components/catalog/QuoteActions'
-import { SpecPlate } from '@/components/catalog/SpecPlate'
+import { itemImage } from '@/content/catalog/illustrations'
 import { Faq } from '@/components/home/Faq'
 import { FinalCta } from '@/components/home/FinalCta'
 import StructuredData from '@/components/SEO/StructuredData'
@@ -180,20 +181,46 @@ export default async function CatalogGroupPage({ params }: Args) {
                 </figcaption>
               </figure>
             ) : (
-              <div className="hidden sm:block">
-                <SpecPlate
-                  icon={group.icon}
-                  title={group.name}
-                  chips={group.subgroups.map((s) => s.name)}
-                  code={`${count} items`}
-                  note="ส่งรูป รุ่น และจำนวนให้ร้านเช็กสต็อกก่อนสั่ง"
-                />
-              </div>
+              <ul className="grid grid-cols-2 gap-2 sm:gap-3">
+                {group.subgroups.slice(0, 4).map(({ items }) => {
+                  const item = items[0]!
+                  const image = itemImage(item)
+                  return (
+                    <li key={item.slug}>
+                      <Link
+                        prefetch={false}
+                        href={catalogPath(group, item)}
+                        className="group flex h-full flex-col items-center rounded-xl bg-white p-3 text-center text-sm font-semibold text-ink hover:text-signal"
+                      >
+                        <Image
+                          src={image.src}
+                          alt={image.alt}
+                          width={170}
+                          height={128}
+                          unoptimized
+                          className="mb-2 h-24 w-full object-contain transition-transform motion-safe:group-hover:scale-105 sm:h-32"
+                        />
+                        {image.categoryOnly && (
+                          <span className="mb-1 text-xs font-normal text-stone-600">
+                            ภาพประกอบหมวด
+                          </span>
+                        )}
+                        <span className="line-clamp-2">{item.name}</span>
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
             )}
           </div>
         </div>
       </section>
 
+      {group.slug === 'cement' && (
+        <div className="container-x pt-6">
+          <CementBrands />
+        </div>
+      )}
       <ProducerGallery models={models.filter((model) => model.group === group.slug)} />
 
       <section className="bg-concrete pb-20 pt-10 sm:pb-24">

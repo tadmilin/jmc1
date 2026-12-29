@@ -1,4 +1,6 @@
 import Link from 'next/link'
+import Image from 'next/image'
+import { steelExample } from '@/content/catalog/steel-example'
 import { ArrowUpRight, PackageOpen } from 'lucide-react'
 import { cn } from '@/utilities/ui'
 import type { Product } from '@/payload-types'
@@ -31,6 +33,7 @@ export function ProductCard({
   colorTheme?: string
 }) {
   const image = product.images?.[0]?.image
+  const sample = steelExample(product.title)
   const variants = product.variants?.filter((v) => v.variantStatus !== 'inactive') ?? []
   const id = '/products/' + encodeURIComponent(product.slug || product.id)
   const dark = colorTheme === 'dark'
@@ -51,6 +54,19 @@ export function ProductCard({
             imgClassName="object-contain p-2 transition-transform group-hover:scale-105"
             size="(max-width:640px) 50vw, (max-width:1024px) 33vw, 25vw"
           />
+        ) : sample ? (
+          <>
+            <Image
+              src={sample}
+              alt={'ภาพตัวอย่างรูปทรง ' + product.title}
+              fill
+              unoptimized
+              className="object-contain p-3 pb-7"
+            />
+            <span className="absolute inset-x-0 bottom-1.5 text-center text-xs text-stone-600">
+              ภาพตัวอย่างรูปทรง
+            </span>
+          </>
         ) : (
           <div className="grid h-full place-items-center bg-concrete text-stone-500">
             <PackageOpen aria-hidden="true" size={34} />

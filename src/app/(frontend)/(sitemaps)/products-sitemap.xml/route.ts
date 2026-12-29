@@ -1,4 +1,5 @@
 import { getServerSideURL } from '@/utilities/getURL'
+import { productImages } from '@/utils/seo'
 import configPromise from '@payload-config'
 import { getPayload } from 'payload'
 import { unstable_cache } from 'next/cache'
@@ -21,15 +22,18 @@ const getProductsSitemap = unstable_cache(
         },
         select: {
           slug: true,
+          title: true,
+          images: true,
           updatedAt: true,
         },
-        depth: 0,
+        depth: 1,
       })
 
       return products.docs
         .filter((p) => !!p.slug && !p.slug.startsWith('-'))
         .map((p) => ({
           loc: `${SITE_URL}/products/${encodeURIComponent(p.slug!)}`,
+          images: productImages(p, SITE_URL),
           lastmod: p.updatedAt ?? new Date().toISOString(),
           changefreq: 'weekly',
           priority: 0.8,
@@ -39,6 +43,7 @@ const getProductsSitemap = unstable_cache(
       return [
         {
           loc: `${SITE_URL}/products`,
+          images: [],
           lastmod: new Date().toISOString(),
           changefreq: 'weekly',
           priority: 0.8,
@@ -61,7 +66,7 @@ export async function GET(): Promise<Response> {
 ${sitemap
   .map(
     (item) =>
-      `<url><loc>${item.loc}</loc><lastmod>${item.lastmod}</lastmod><changefreq>${item.changefreq}</changefreq><priority>${item.priority}</priority></url>`,
+      `<url><loc>${item.loc}</loc><lastmod>${item.lastmod}</lastmod><changefreq>${item.changefreq}</changefreq><priority>${item.priority}</priority>${item.images.map((url) => '<image:image><image:loc>' + url.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;') + '</image:loc></image:image>').join('')}</url>`,
   )
   .join('\n')}
 </urlset>`

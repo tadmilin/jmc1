@@ -9,7 +9,7 @@ import { hasDatabaseUri } from '@/utilities/buildUtils'
 import { getServerSideURL } from '@/utilities/getURL'
 import StructuredData from '@/components/SEO/StructuredData'
 import { generateBreadcrumbSchema } from '@/utils/organization-schema'
-import { generateProductSchema } from '@/utils/seo'
+import { generateProductSchema, productSummary, richTextToPlain } from '@/utils/seo'
 
 export const revalidate = 3600
 export const dynamicParams = true
@@ -96,5 +96,10 @@ const queryProductBySlug = cache(async ({ slug }: { slug: string }) => {
     depth: 2,
   })
 
-  return result.docs?.[0] || null
+  const product = result.docs[0]
+  if (!product) return null
+  if (!product.shortDescription?.trim() && !richTextToPlain(product.description)) {
+    return { ...product, shortDescription: productSummary(product) }
+  }
+  return product
 })

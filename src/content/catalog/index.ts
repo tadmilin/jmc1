@@ -101,7 +101,7 @@ export function makeSearchRows(entries: CatalogEntry[]) {
   ])
 }
 
-export type SearchRow = ReturnType<typeof makeSearchRows>[number]
+export type SearchRow = ReturnType<typeof makeSearchRows>[number] & { image?: string }
 
 export function catalogItemCount(group?: CatalogGroup): number {
   const groups = group ? [group] : catalog

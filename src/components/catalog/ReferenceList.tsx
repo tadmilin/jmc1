@@ -1,10 +1,17 @@
 'use client'
 
 import Image from 'next/image'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ArrowUpRight, ChevronLeft, ChevronRight, ImageOff } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 
-import { referencePageSize, type ReferencePage } from '@/content/catalog/reference'
+import {
+  additionalGroups,
+  referencePageSize,
+  type Reference,
+  type ReferencePage,
+} from '@/content/catalog/reference'
+import { departments } from '@/content/catalog/departments'
+import { modelPhoto } from '@/content/catalog/producer-search'
 import { lineMessageUrl } from '@/content/site'
 import { AddToQuote } from './QuoteList'
 
@@ -13,6 +20,36 @@ export type GroupLabels = Record<string, string>
 
 function count(n: number) {
   return n.toLocaleString('th-TH')
+}
+
+function ReferencePicture({ row, category }: { row: Reference; category: string }) {
+  const [failed, setFailed] = useState(false)
+  const photo = !failed && row.photo && modelPhoto({ photo: row.photo })
+  if (photo) {
+    return (
+      <figure className="relative flex h-52 items-end justify-center bg-white">
+        <Image
+          src={photo}
+          alt={row.name}
+          fill
+          unoptimized
+          className="object-contain p-3 pb-8"
+          onError={() => setFailed(true)}
+        />
+        <figcaption className="relative pb-2 text-xs text-stone-600">ภาพผู้ผลิต</figcaption>
+      </figure>
+    )
+  }
+
+  return (
+    <div className="flex items-center gap-3 bg-paper px-4 py-3">
+      <ImageOff aria-hidden className="h-5 w-5 shrink-0 text-stone-500" />
+      <div className="min-w-0">
+        <p className="text-sm font-medium">{category}</p>
+        <p className="mt-0.5 text-sm leading-5 text-stone-600">ยังไม่มีภาพยืนยันรุ่น</p>
+      </div>
+    </div>
+  )
 }
 
 export function ReferenceList({
@@ -120,11 +157,22 @@ export function ReferenceList({
                 className="h-11 min-w-0 max-w-full flex-1 rounded-lg border border-hairline bg-white px-2 text-sm font-medium sm:flex-auto"
               >
                 <option value="">ทุกหมวด</option>
-                {Object.entries(groups).map(([slug, label]) => (
-                  <option key={slug} value={slug}>
-                    {label}
-                  </option>
+                {departments.map((dept) => (
+                  <optgroup key={dept.name} label={dept.name}>
+                    {dept.groups.map((slug) => (
+                      <option key={slug} value={slug}>
+                        {groups[slug]}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
+                <optgroup label="หมวดเพิ่มเติม">
+                  {Object.entries(additionalGroups).map(([slug, label]) => (
+                    <option key={slug} value={slug}>
+                      {label}
+                    </option>
+                  ))}
+                </optgroup>
               </select>
               <select
                 aria-label="ประเภทรายการ"
@@ -174,7 +222,7 @@ export function ReferenceList({
                 {count((current - 1) * referencePageSize + result.rows.length)} จาก{' '}
                 {count(result.total)} รายการ
               </p>
-              <ul className="divide-y divide-hairline rounded-xl border border-hairline bg-white">
+              <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 xl:gap-5">
                 {result.rows.map((row) => {
                   const title = row.name || 'รอตรวจสอบชื่อสินค้า'
                   const label = [row.hint ? 'โปรดตรวจรุ่นก่อนเสนอราคา' : '', row.name]
@@ -183,28 +231,36 @@ export function ReferenceList({
                   return (
                     <li
                       key={row.id}
-                      className="grid items-center gap-3 px-3 py-4 sm:grid-cols-[1fr_auto] sm:px-5"
+                      className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-hairline bg-white shadow-sm transition only:col-span-full only:w-full only:max-w-xl hover:border-signal hover:shadow-md"
                     >
-                      <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-                        {row.photo && (
-                          <Image
-                            src={'/images/manufacturers/' + row.photo + '.webp'}
-                            alt={title}
-                            width={80}
-                            height={80}
-                            unoptimized
-                            className="h-16 w-16 shrink-0 object-contain sm:h-20 sm:w-20"
-                          />
-                        )}
+                      <ReferencePicture row={row} category={groups[row.group]!} />
+                      <div className="flex-1 border-t border-hairline p-4">
                         <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-stone-600">
-                            {groups[row.group]}
-                          </div>
-                          <h3 className="mt-1 break-words text-sm font-semibold leading-6 text-ink sm:text-base">
+                          {row.photo && (
+                            <p className="text-sm text-stone-600">{groups[row.group]}</p>
+                          )}
+                          <h3 className="mt-2 break-words text-base font-semibold leading-7 text-ink">
                             {title}
                           </h3>
+                          {row.source && row.sku && (
+                            <>
+                              <p className="mt-1 break-words text-sm text-stone-600">
+                                {/^[0-9]{13}$/.test(row.sku) ? 'บาร์โค้ด' : 'รหัสผู้ผลิต'}{' '}
+                                <span className="font-mono">{row.sku}</span>
+                              </p>
+                              <a
+                                href={row.source}
+                                className="mt-2 inline-flex min-h-10 items-center gap-1 text-sm font-semibold text-signal underline underline-offset-4"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={`ดูรุ่น ${row.sku} ที่เว็บไซต์ผู้ผลิต (เปิดแท็บใหม่)`}
+                              >
+                                ดูรุ่นที่เว็บไซต์ผู้ผลิต <ArrowUpRight size={16} aria-hidden />
+                              </a>
+                            </>
+                          )}
                           {row.hint && row.name && (
-                            <p className="mt-1 text-xs text-stone-600">
+                            <p className="mt-2 text-sm leading-6 text-stone-600">
                               โปรดยืนยันชื่อรุ่นและขนาดกับร้าน
                             </p>
                           )}
@@ -216,7 +272,7 @@ export function ReferenceList({
                         </div>
                       </div>
                       {row.name && (
-                        <div className="flex gap-2 sm:items-center sm:gap-3 max-sm:[&>*]:flex-1">
+                        <div className="flex flex-wrap items-center gap-2 px-4 pb-4 [&>*]:flex-auto">
                           {!row.inactive && <AddToQuote id={'item/' + row.id} name={label} />}
                           <a
                             className="inline-flex min-h-10 items-center justify-center rounded-lg bg-line/10 px-2 text-sm font-semibold text-[#07652e] hover:bg-line/20"

@@ -12,6 +12,7 @@ import { ContactDock } from '@/components/site/ContactDock'
 import { QuoteList } from '@/components/catalog/QuoteList'
 import { SiteFooter } from '@/components/site/SiteFooter'
 import { SiteHeader } from '@/components/site/SiteHeader'
+import { DepartmentMenu } from '@/components/catalog/CategoryGrid'
 import StructuredData from '@/components/SEO/StructuredData'
 import { site } from '@/content/site'
 import { Providers } from '@/providers'
@@ -98,7 +99,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               preview: isEnabled,
             }}
           />
-          <SiteHeader />
+          <SiteHeader>
+            <DepartmentMenu />
+          </SiteHeader>
           <QuoteList>{children}</QuoteList>
           <SiteFooter />
           <ContactDock />

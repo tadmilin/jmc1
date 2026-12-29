@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
 import React, { useEffect, useMemo, useState } from 'react'
 import { ArrowUpRight, Search, X } from 'lucide-react'
 
@@ -15,7 +16,15 @@ import { site } from '@/content/site'
 
 const defaults: Filters = { group: '', kind: '', view: '', page: 1 }
 
-export function CatalogSearch({ rows, groups }: { rows: SearchRow[]; groups: GroupLabels }) {
+export function CatalogSearch({
+  rows,
+  groups,
+  children,
+}: {
+  rows: SearchRow[]
+  groups: GroupLabels
+  children: React.ReactNode
+}) {
   const [q, setQ] = useState('')
   const [filters, setFilters] = useState(defaults)
 
@@ -63,21 +72,21 @@ export function CatalogSearch({ rows, groups }: { rows: SearchRow[]; groups: Gro
     <>
       <section className="relative isolate bg-ink text-paper">
         <div aria-hidden="true" className="grid-lines absolute inset-0 -z-10" />
-        <div className="container-x py-7 lg:py-12">
+        <div className="container-x py-5 lg:py-7">
           <nav aria-label="เส้นทาง" className="text-sm text-stone-300">
             <Link href="/" className="hover:text-white">
               หน้าแรก
             </Link>
             <span className="mx-2">/</span> สินค้าทั้งหมด
           </nav>
-          <div className="mt-6 grid gap-6 lg:grid-cols-[2fr_3fr] lg:items-start lg:gap-10">
+          <div className="mt-4 grid gap-4 lg:grid-cols-[2fr_3fr] lg:items-start lg:gap-10">
             <div>
               <p className="kicker text-signal-300">ร้านวัสดุก่อสร้าง · {site.address.short}</p>
               <h1 className="mt-3 text-[clamp(2rem,4vw,3.5rem)] font-bold leading-tight tracking-tight">
                 ค้นหาวัสดุก่อสร้าง
               </h1>
-              <p className="mt-3 text-stone-300">
-                เลือกสินค้าแล้วส่งรุ่นและจำนวนทาง LINE ให้ร้านเช็กราคาและสต็อก
+              <p className="mt-2 text-sm text-stone-300 sm:text-base">
+                ส่งรุ่นและจำนวนทาง LINE เพื่อเช็กราคาและสต็อก
               </p>
             </div>
             <div className="min-w-0">
@@ -123,7 +132,10 @@ export function CatalogSearch({ rows, groups }: { rows: SearchRow[]; groups: Gro
                 </span>
 
                 {!query && (
-                  <div className="mt-4 flex flex-wrap gap-2 xl:gap-1.5" aria-label="ค้นหาตามยี่ห้อ">
+                  <div
+                    className="mt-3 flex gap-2 overflow-x-auto pb-1 sm:flex-wrap xl:gap-1.5"
+                    aria-label="ค้นหาตามยี่ห้อ"
+                  >
                     {[
                       'TOA',
                       'Beger',
@@ -146,7 +158,7 @@ export function CatalogSearch({ rows, groups }: { rows: SearchRow[]; groups: Gro
                         key={brand}
                         type="button"
                         onClick={() => updateQuery(brand)}
-                        className="min-h-10 rounded-lg bg-white/10 px-2.5 text-sm font-medium text-white ring-1 ring-inset ring-white/20 hover:bg-white/20"
+                        className="min-h-10 shrink-0 rounded-lg bg-white/10 px-2.5 text-sm font-medium text-white ring-1 ring-inset ring-white/20 hover:bg-white/20"
                       >
                         {brand}
                       </button>
@@ -170,7 +182,17 @@ export function CatalogSearch({ rows, groups }: { rows: SearchRow[]; groups: Gro
                             href={r.href}
                             className="flex min-w-0 flex-1 basis-32 items-center justify-between gap-2 break-words px-3 py-3.5 transition-colors hover:bg-concrete sm:px-5"
                           >
-                            <span className="min-w-0">
+                            {r.image && (
+                              <Image
+                                src={r.image}
+                                alt=""
+                                width={48}
+                                height={48}
+                                unoptimized
+                                className="h-12 w-12 shrink-0 object-contain"
+                              />
+                            )}
+                            <span className="min-w-0 flex-1">
                               <span className="block break-words font-medium">{r.name}</span>
                               <span className="block break-words text-sm text-stone-500">
                                 {r.group}
@@ -201,6 +223,7 @@ export function CatalogSearch({ rows, groups }: { rows: SearchRow[]; groups: Gro
           </div>
         </div>
       </section>
+      {!query && !filters.view && children}
       <ReferenceList
         query={query}
         groups={groups}

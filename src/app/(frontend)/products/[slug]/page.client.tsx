@@ -10,6 +10,8 @@ import { Separator } from '@/components/ui/separator'
 import { ArrowLeft, Share2 } from 'lucide-react'
 import type { Product, Media as MediaType } from '@/payload-types'
 import Link from 'next/link'
+import Image from 'next/image'
+import { steelExample } from '@/content/catalog/steel-example'
 import { useRouter } from 'next/navigation'
 import { PRODUCT_BUTTON_CONFIG } from '@/config/product-buttons'
 import { resolveLinkUrl, addQueryParams, openUrl, type LinkData } from '@/utils/link-navigation'
@@ -82,6 +84,7 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
   const currentImages = selectedVariant?.variantImages?.length
     ? selectedVariant.variantImages
     : images
+  const sample = steelExample(title)
   function navigateToLink(linkData: LinkData | null | undefined) {
     const url = resolveLinkUrl(linkData, PRODUCT_BUTTON_CONFIG.defaults.quoteUrl)
     openUrl(
@@ -116,7 +119,7 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <main id="main" className="min-h-screen bg-white">
       <div className="container mx-auto px-4 py-8">
         {/* Back Button */}
         <div className="mb-6">
@@ -141,8 +144,25 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
                 <Media
                   resource={currentImages[selectedImageIndex]?.image as MediaType}
                   size="600px"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full bg-white"
+                  imgClassName="h-full w-full object-contain"
+                  alt={title}
                 />
+              ) : sample ? (
+                <figure className="flex h-full flex-col items-center justify-center gap-3 rounded-2xl border border-hairline bg-white p-5">
+                  <Image
+                    src={sample}
+                    alt={'ภาพตัวอย่างรูปทรง ' + title}
+                    width={440}
+                    height={360}
+                    unoptimized
+                    priority
+                    className="min-h-0 w-full flex-1 object-contain"
+                  />
+                  <figcaption className="text-center text-sm text-stone-600">
+                    ภาพตัวอย่างรูปทรง · ตรวจขนาดและเกรดตามชื่อสินค้า
+                  </figcaption>
+                </figure>
               ) : (
                 <div className="w-full h-full flex items-center justify-center text-gray-400">
                   <div className="text-center">
@@ -292,6 +312,6 @@ export default function ProductDetailClient({ product }: ProductDetailClientProp
           </div>
         </div>
       </div>
-    </div>
+    </main>
   )
 }

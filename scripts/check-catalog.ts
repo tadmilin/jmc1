@@ -1,5 +1,13 @@
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
+import { itemImage } from '../src/content/catalog/illustrations'
+import sources from '../src/content/catalog/item-photos.json'
+import { steelExample } from '../src/content/catalog/steel-example'
+import notes from '../src/content/catalog/product-notes.json'
+import { productImages, productSummary } from '../src/utils/seo'
+import type { Product } from '../src/payload-types'
+import { additionalGroups } from '../src/content/catalog/reference'
+import { departments } from '../src/content/catalog/departments'
 import {
   catalog,
   catalogEntries,
@@ -13,6 +21,26 @@ import { findModels, modelPhoto } from '../src/content/catalog/producer-search'
 import { formatRequest, readSelection } from '../src/utils/quote-list'
 
 const searchRows = makeSearchRows(catalogEntries)
+assert.deepEqual(departments.flatMap((d) => d.groups).sort(), catalog.map((g) => g.slug).sort())
+assert.equal(departments[0]?.groups[0], 'cement')
+for (const g of catalog) {
+  assert.equal(new Set(g.subgroups.map((s) => s.slug)).size, g.subgroups.length, g.slug)
+}
+for (const slug of [...Object.keys(additionalGroups), 'air-duct', 'industrial-belt']) {
+  assert(existsSync('public/images/catalog/items/' + slug + '.webp'))
+}
+assert.equal(steelExample('เหล็กกล่องดำ 50x50 มม.'), undefined)
+assert.equal(steelExample('เหล็กกล่องดำ 50x25 มม.'), undefined)
+assert.match(steelExample('เหล็กตัวซีดำ 100x50 มม.')!, /c-channel/)
+assert.equal(steelExample('น็อต 50x25 มม.'), undefined)
+const example = { slug: Object.keys(notes)[0], title: 'เหล็กตัวซีดำ 100x50 มม.' } as Product
+assert(productSummary(example))
+assert.equal(productSummary({ ...example, shortDescription: 'จากร้าน' }), 'จากร้าน')
+assert.equal(productImages(example, '')[0], steelExample(example.title))
+assert.deepEqual(
+  productImages({ ...example, images: [{ image: { url: '/real.webp' } }] } as Product, ''),
+  ['/real.webp'],
+)
 const seen = new Set<string>()
 const groups = new Map(catalogEntries.map(({ group, item }) => [item.slug, group.slug]))
 const groupSlugs = new Set(groups.values())
@@ -77,6 +105,12 @@ assert.deepEqual(readSelection(JSON.stringify([{}, null, ...selected])), selecte
 assert.ok(formatRequest(selected).includes('1. เหล็ก × 15 เส้น\n2. เสาเข็ม pile11\n'))
 assert.equal(new Set(catalog.map((group) => group.slug)).size, catalog.length)
 for (const { group, item } of catalogEntries) {
+  const image = itemImage(item)
+  assert(image.alt && existsSync('public' + image.src), item.slug)
+  if (sources[item.slug as keyof typeof sources] === 'category') {
+    assert(!existsSync('public/images/catalog/items/' + item.slug + '.webp'), item.slug)
+    assert.equal(image.src, '/images/catalog/groups/' + group.icon + '.webp')
+  }
   assert.equal(getCatalogEntry(group.slug, item.slug)?.item, item)
   assert.ok(searchCatalog(searchRows, item.name).some((r) => r.href === catalogPath(group, item)))
 }

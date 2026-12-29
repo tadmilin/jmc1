@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs'
 import { load } from 'cheerio'
 import { publishedAboutBlocks } from '../src/app/(frontend)/[slug]/ShopPageIntro'
 import { serviceAreas } from '../src/content/areas'
-import { catalog, catalogEntries, catalogPath } from '../src/content/catalog'
+import { catalog, catalogEntries, catalogPath, itemFaq } from '../src/content/catalog'
+import { itemImage } from '../src/content/catalog/illustrations'
 import { nearbyFaq } from '../src/content/faq'
 import { site } from '../src/content/site'
 import type { Page } from '../src/payload-types'
@@ -26,6 +27,11 @@ const paths = new Set([
   ...catalogEntries.map(({ group, item }) => catalogPath(group, item)),
 ])
 const links = new Map<string, Set<string>>()
+const entries = new Map(
+  catalogEntries.map((entry) => [catalogPath(entry.group, entry.item), entry]),
+)
+const catalogueMap = readFileSync('.next/server/app/catalog-sitemap.xml.body', 'utf8')
+const full = readFileSync('.next/server/app/llms-full.txt.body', 'utf8')
 const titles = new Set<string>()
 const descriptions = new Set<string>()
 const headings = new Set<string>()
@@ -56,6 +62,36 @@ for (const path of paths) {
     assert.ok(meta(key + ':image'), path)
   }
   assert.equal(meta('twitter:image'), meta('og:image'), path)
+  const entry = entries.get(path)
+  if (entry) {
+    const image = itemImage(entry.item)
+    const url = new URL(image.src, canonical).href
+    assert.equal(meta('og:image'), url, path)
+    assert.equal($('main figure img').first().attr('alt'), image.alt, path)
+    assert.equal($('main figure img').first().attr('src'), image.src, path)
+    assert(
+      catalogueMap.includes(
+        '<loc>' + canonical.href + '</loc><image:image><image:loc>' + url + '</image:loc>',
+      ),
+      path,
+    )
+    assert(full.includes('(' + canonical.href + ')') && full.includes('(' + url + ')'), path)
+    const schema = $('script[type="application/ld+json"]')
+      .toArray()
+      .flatMap((el) => JSON.parse($(el).text()))
+    const page = schema.find((s) => s['@type'] === 'ItemPage')
+    assert.equal(page?.image, url, path)
+    assert.equal(page.about.name, entry.item.name, path)
+    assert($('main').text().includes(entry.item.desc), path)
+    const questions = schema.find((s) => s['@type'] === 'FAQPage')?.mainEntity
+    const faq = itemFaq(entry)
+    assert.equal(questions?.length, faq.length, path)
+    for (const [i, { q, a }] of faq.entries()) {
+      assert.equal(questions[i].name, q, path)
+      assert.equal(questions[i].acceptedAnswer.text, a, path)
+      assert($('details').text().includes(q) && $('details').text().includes(a), path)
+    }
+  }
 
   const targets = new Set<string>()
   for (const a of $('a[href]').toArray()) {

@@ -7,6 +7,8 @@ import { getPayload } from 'payload'
 
 import { CatalogSearch } from '@/components/catalog/CatalogSearch'
 import { additionalGroups } from '@/content/catalog/reference'
+import { itemImage } from '@/content/catalog/illustrations'
+import { productImages } from '@/utils/seo'
 import { CategoryGrid } from '@/components/catalog/CategoryGrid'
 import { FinalCta } from '@/components/home/FinalCta'
 import StructuredData from '@/components/SEO/StructuredData'
@@ -18,6 +20,7 @@ import {
   catalogItemCount,
   catalogPath,
   makeSearchRows,
+  type SearchRow,
 } from '@/content/catalog'
 import { site } from '@/content/site'
 import { featureMetadata } from '@/utilities/featureMetadata'
@@ -37,19 +40,29 @@ export const revalidate = 300
 export default async function CatalogPage() {
   const baseUrl = getServerSideURL()
 
-  const rows = makeSearchRows(catalogEntries)
+  const images = new Map(
+    catalogEntries.map(({ group, item }) => {
+      const image = itemImage(item)
+      return [catalogPath(group, item), image.categoryOnly ? undefined : image.src] as const
+    }),
+  )
+  const rows: SearchRow[] = makeSearchRows(catalogEntries).map((row) => ({
+    ...row,
+    image: images.get(row.href.split('#')[0]!),
+  }))
   const listed = new Set(rows.filter((row) => row.href.includes('#')).map((row) => row.spec))
   try {
     const payload = await getPayload({ config })
     const { docs } = await payload.find({
       collection: 'products',
       where: { status: { equals: 'active' } },
-      depth: 0,
+      depth: 1,
       pagination: false,
       select: {
         title: true,
         slug: true,
         sku: true,
+        images: true,
         variants: { variantName: true, variantSku: true, variantStatus: true },
       },
     })
@@ -65,6 +78,7 @@ export default async function CatalogPage() {
       const variants = product.variants?.filter((v) => v.variantStatus !== 'inactive') ?? []
       rows.push({
         name: product.title,
+        image: productImages(product, '')[0],
         group: 'สินค้าร้าน',
         href: '/products/' + encodeURIComponent(product.slug),
         spec: product.sku || undefined,
@@ -119,9 +133,9 @@ export default async function CatalogPage() {
           ...Object.fromEntries(catalog.map((group) => [group.slug, group.short])),
           ...additionalGroups,
         }}
-      />
-
-      <CategoryGrid />
+      >
+        <CategoryGrid />
+      </CatalogSearch>
 
       <section className="bg-paper pb-16">
         <div className="container-x">

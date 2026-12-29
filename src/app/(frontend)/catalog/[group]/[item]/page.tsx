@@ -9,9 +9,8 @@ import { BrandChips } from '@/components/catalog/BrandChips'
 import { ItemCard } from '@/components/catalog/ItemCard'
 import { QuoteActions } from '@/components/catalog/QuoteActions'
 import { AddToQuote } from '@/components/catalog/QuoteList'
-import { SpecPlate } from '@/components/catalog/SpecPlate'
+import { itemImage } from '@/content/catalog/illustrations'
 import { ProducerGallery } from '@/components/catalog/ProducerGallery'
-import { modelPhoto } from '@/content/catalog/producer-search'
 import models from '@/content/catalog/manufacturers.json'
 import { Faq } from '@/components/home/Faq'
 import { FinalCta } from '@/components/home/FinalCta'
@@ -50,6 +49,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
 
   const url = `${getServerSideURL()}${catalogPath(group, item)}`
   const title = `${item.name} เช็กราคา ตลิ่งชัน | ${site.name}`
+  const image = itemImage(item)
   const brands = item.brands ?? subgroup.brands
   const description = truncateText(
     `${item.desc}${brands?.length ? ` สอบถาม ${brands.join(', ')}` : ''}${item.spec ? ` · ${item.spec}` : ''} ที่${site.name} ${site.address.short} LINE ${site.line.id} โทร ${site.phone.display}`,
@@ -73,7 +73,7 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
       url,
       locale: 'th_TH',
       type: 'website',
-      images: [{ url: `${getServerSideURL()}${site.seo.ogImage}`, width: 1200, height: 630 }],
+      images: [{ url: getServerSideURL() + image.src, alt: image.alt }],
     },
   }
 }
@@ -90,7 +90,7 @@ export default async function CatalogItemPage({ params }: Args) {
   const specs = item.spec ? item.spec.split(' · ') : []
   const tips = [...(subgroup.tips ?? []), ...(item.tips ?? [])]
   const related = relatedEntries(entry, 6)
-  const number = catalogEntries.findIndex((e) => e.item.slug === item.slug) + 1
+  const image = itemImage(item)
   const photo = group.photo ?? { src: deliveries[0]!.src, alt: deliveries[0]!.alt }
   const message = quoteMessage(item)
   const examples = models.filter((model) => model.item === item.slug)
@@ -114,6 +114,7 @@ export default async function CatalogItemPage({ params }: Args) {
     {
       '@context': 'https://schema.org',
       '@type': 'ItemPage',
+      image: baseUrl + image.src,
       name: item.name,
       description: item.desc,
       url,
@@ -122,6 +123,7 @@ export default async function CatalogItemPage({ params }: Args) {
       provider: { '@id': businessId(baseUrl) },
       about: {
         '@type': 'Thing',
+        image: baseUrl + image.src,
         name: item.name,
         description: item.desc,
         ...(item.aka && { alternateName: item.aka }),
@@ -138,8 +140,8 @@ export default async function CatalogItemPage({ params }: Args) {
           aria-hidden="true"
           className="grid-lines absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_80%_70%_at_30%_40%,#000_40%,transparent_100%)]"
         />
-        <div className="container-x grid gap-12 pb-16 pt-8 lg:grid-cols-12 lg:items-center lg:pb-20 lg:pt-12">
-          <div className="lg:col-span-7">
+        <div className="container-x grid gap-y-5 pb-14 pt-6 lg:grid-cols-12 lg:items-center lg:gap-x-12 lg:pb-20 lg:pt-12">
+          <div className="contents lg:block lg:col-span-7">
             <nav aria-label="breadcrumb" className="fade-in text-sm text-stone-400">
               <Link href="/" className="hover:text-paper">
                 หน้าแรก
@@ -154,7 +156,7 @@ export default async function CatalogItemPage({ params }: Args) {
               </Link>
             </nav>
 
-            <h1 className="mt-8">
+            <h1 className="lg:mt-8">
               <span className="mask-line kicker text-stone-400">
                 <span>{subgroup.name} · ร้านวัสดุก่อสร้างตลิ่งชัน</span>
               </span>
@@ -165,95 +167,88 @@ export default async function CatalogItemPage({ params }: Args) {
               </span>
             </h1>
 
-            <p
-              className="fade-in mt-6 max-w-xl text-[1.05rem] leading-8 text-stone-300"
-              style={{ ['--d' as string]: '280ms' }}
-            >
-              {item.desc}
-            </p>
-
-            {specs.length > 0 && (
-              <ul
-                className="fade-in mt-6 flex flex-wrap gap-2"
-                style={{ ['--d' as string]: '340ms' }}
+            <div>
+              <p
+                className="fade-in lg:mt-6 max-w-xl text-[1.05rem] leading-8 text-stone-300"
+                style={{ ['--d' as string]: '280ms' }}
               >
-                {specs.map((s) => (
-                  <li
-                    key={s}
-                    className="rounded-full bg-white/[0.07] px-3.5 py-1.5 text-sm font-medium text-paper ring-1 ring-inset ring-white/10"
-                  >
-                    {s}
-                  </li>
-                ))}
-              </ul>
-            )}
-
-            {brands?.length ? (
-              <p className="mt-5 text-sm leading-6 text-stone-300">
-                ยี่ห้อที่สอบถามได้ · {brands.join(' · ')}
+                {item.desc}
               </p>
-            ) : null}
-            <QuoteActions message={message} className="fade-in mt-6" />
-            <div className="mt-3 flex flex-wrap items-center gap-3">
-              <AddToQuote id={catalogPath(group, item)} name={item.name} />
-              <span className="text-sm text-stone-300">
-                รวมหลายรายการ ส่งให้ร้านตีราคาครั้งเดียว
-              </span>
-            </div>
-            {group.slug === 'paint-chemicals' && subgroup.slug === 'house-paint' && (
-              <Link
-                className="mt-4 inline-flex py-2 font-semibold underline underline-offset-4"
-                href="/color-match"
-              >
-                เทียบสี TOA จากรูปหรือฉลาก →
-              </Link>
-            )}
 
-            <div
-              className="fade-in mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 text-[0.92rem] text-stone-400"
-              style={{ ['--d' as string]: '480ms' }}
-            >
-              <OpenStatus />
-              <a
-                href={site.line.addUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 transition-colors hover:text-paper"
+              {specs.length > 0 && (
+                <ul
+                  className="fade-in mt-6 flex flex-wrap gap-2"
+                  style={{ ['--d' as string]: '340ms' }}
+                >
+                  {specs.map((s) => (
+                    <li
+                      key={s}
+                      className="rounded-full bg-white/[0.07] px-3.5 py-1.5 text-sm font-medium text-paper ring-1 ring-inset ring-white/10"
+                    >
+                      {s}
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {brands?.length ? (
+                <p className="mt-5 text-sm leading-6 text-stone-300">
+                  ยี่ห้อที่สอบถามได้ · {brands.join(' · ')}
+                </p>
+              ) : null}
+              <QuoteActions message={message} className="fade-in mt-6" />
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <AddToQuote id={catalogPath(group, item)} name={item.name} />
+                <span className="text-sm text-stone-300">
+                  รวมหลายรายการ ส่งให้ร้านตีราคาครั้งเดียว
+                </span>
+              </div>
+              {group.slug === 'paint-chemicals' && subgroup.slug === 'house-paint' && (
+                <Link
+                  className="mt-4 inline-flex py-2 font-semibold underline underline-offset-4"
+                  href="/color-match"
+                >
+                  เทียบสี TOA จากรูปหรือฉลาก →
+                </Link>
+              )}
+
+              <div
+                className="fade-in mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 text-[0.92rem] text-stone-400"
+                style={{ ['--d' as string]: '480ms' }}
               >
-                <LineIcon className="h-4 w-4 text-line" letterColor="#0F1938" />
-                แอดไลน์ร้าน {site.line.id}
-              </a>
+                <OpenStatus />
+                <a
+                  href={site.line.addUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 transition-colors hover:text-paper"
+                >
+                  <LineIcon className="h-4 w-4 text-line" letterColor="#0F1938" />
+                  แอดไลน์ร้าน {site.line.id}
+                </a>
+              </div>
             </div>
           </div>
 
-          <div
-            className="fade-in hidden sm:block lg:col-span-5"
-            style={{ ['--d' as string]: '200ms' }}
-          >
-            {examples[0] ? (
-              <a
-                href="#models-title"
-                className="relative block aspect-[4/3] overflow-hidden rounded-2xl bg-white"
-              >
-                <Image
-                  src={modelPhoto(examples[0])}
-                  alt={examples[0].name}
-                  fill
-                  priority
-                  unoptimized
-                  className="object-contain p-6"
-                />
-              </a>
-            ) : (
-              <SpecPlate
-                icon={group.icon}
-                title={item.name}
-                chips={specs}
-                code={`No. ${String(number).padStart(3, '0')}`}
-                note={`ส่งถึงหน้างานด้วย${group.delivery}`}
-              />
-            )}
-          </div>
+          <figure className="row-start-3 overflow-hidden rounded-2xl bg-white text-ink lg:col-span-5 lg:row-auto">
+            <Image
+              src={image.src}
+              alt={image.alt}
+              width={460}
+              height={336}
+              priority
+              unoptimized
+              className="h-52 w-full object-contain p-4 sm:h-72 lg:h-80 lg:p-7"
+            />
+            <figcaption className="flex flex-wrap items-center justify-between gap-2 bg-concrete px-4 py-3 text-xs font-medium">
+              <span>{image.credit} · กรุณาตรวจรุ่นก่อนสั่ง</span>
+              {!!examples.length && (
+                <a href="#models-title" className="font-semibold text-signal hover:underline">
+                  ดู {examples.length} รุ่น ↓
+                </a>
+              )}
+            </figcaption>
+          </figure>
         </div>
       </section>
 

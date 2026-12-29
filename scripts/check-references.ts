@@ -8,6 +8,7 @@ import { GET } from '../src/app/api/public/catalog/route'
 import { referencePageSize, type ReferenceSnapshot } from '../src/content/catalog/reference'
 import matches from '../src/content/catalog/reference-models.json'
 import { searchReferences } from '../src/content/catalog/reference-db'
+import { cementBrands } from '../src/content/catalog/departments'
 
 const db = new DatabaseSync('.catalog-data/reference.sqlite', { readOnly: true })
 const columns = db.prepare('PRAGMA table_info(entries)').all() as { name: string }[]
@@ -63,7 +64,7 @@ for (const kind of ['product', 'variant'] as const) {
   )
 }
 assert.equal(find().total, totals.product + totals.variant)
-assert(find('ปูน TPI').total > 0)
+for (const { query } of cementBrands) assert(find(query).total > 0, query)
 assert(!find('cordless m8100b').rows.some((r) => r.sku === 'M8100B'))
 assert(find('เลื่อยจิ๊กซอว์ M4301B').rows.some((r) => r.sku === 'M4301B'))
 assert.equal(find('ปูนฉาบ ทีพีไอ M200', 'cement').rows[0]?.sku, 'M200')
